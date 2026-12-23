@@ -1,0 +1,16 @@
+/* Rich product illustration treatment */
+.product-stage{height:285px;isolation:isolate;background-image:radial-gradient(circle at 50% 48%,#ffffffa8 0 23%,transparent 24%),radial-gradient(circle at 12% 15%,#ffffff85 0 2px,transparent 3px),radial-gradient(circle at 88% 82%,#ffffff85 0 3px,transparent 4px);background-size:auto,34px 34px,44px 44px}
+.product-stage:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff8c;border-radius:50%;z-index:-1}
+.product-art{width:min(92%,320px);height:245px;overflow:visible;filter:drop-shadow(0 13px 13px #1b20301c);transition:transform .35s ease}
+.pod-card{overflow:hidden;border-radius:5px;box-shadow:0 12px 30px #20243a0b;transition:transform .25s ease,box-shadow .25s ease}
+.pod-card:hover{transform:translateY(-6px);box-shadow:0 18px 36px #20243a18}
+.pod-card:hover .product-art{transform:translateY(-5px) scale(1.035)}
+.stage-tee{background-color:#e9e7dc}.stage-mug{background-color:#f8d8c8}.stage-case{background-color:#dce8f3}.stage-hoodie{background-color:#e1e1d7}.stage-tote{background-color:#e8e4f1}
+.product-stage label{z-index:2;background:#ffffffb8;padding:7px 9px;border-radius:20px;backdrop-filter:blur(5px)}
+.custom-art{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%,#e7f3b9 0 17%,transparent 18%),linear-gradient(135deg,#c7ed72,#e6efc6 55%,#f5d3c3);gap:18px}
+.custom-art:before,.custom-art:after{content:"";position:absolute;border:1px solid #42502a35;border-radius:50%;width:190px;height:190px}
+.custom-art:after{width:240px;height:240px}
+.custom-art span{z-index:1;font-size:21px;text-align:center}.custom-art span small{font-size:11px;letter-spacing:2px}.custom-art b{z-index:1;color:#d06d52}
+.custom-orbit{position:absolute;top:22px;right:32px;font-size:42px;color:#d06d52}
+.pod-card-info{min-height:108px;padding:19px 18px}.pod-card-info h3{font-size:17px;letter-spacing:-.3px}.pod-card-info a{border-bottom:1px solid #8b9b55;padding-bottom:4px}
+@media(max-width:760px){.product-stage{height:265px}.product-art{height:230px}.pod-card-info{min-height:98px}}
