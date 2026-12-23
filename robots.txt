@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://primeconnectservices1k-boop.github.io/primeconnect-services/sitemap.xml
