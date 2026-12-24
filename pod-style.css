@@ -172,3 +172,58 @@
  .product-stage{height:190px}
  .product-stage .product-photo{object-fit:cover}
 }
+
+
+/* PRIMECONNECT BRAND MATCH — teal & navy POD storefront */
+.pod-page{background:#f6faf9;color:#102f42;font-family:Arial,Helvetica,sans-serif}
+.pod-page .site-header{background:#fff;border-bottom:1px solid #e1eceb}
+.pod-page .brand{color:#0b3045}
+.pod-page .brand-mark{background:#087f87;color:#fff;border-radius:4px}
+.pod-page .site-header nav a{color:#405c6a}
+.pod-page .site-header nav .nav-cta{background:#078e91;color:#fff;border-radius:4px}
+.pod-hero{background:linear-gradient(118deg,#062f49 0%,#075b70 55%,#079b9a 100%);color:#fff}
+.pod-hero:before{content:"";position:absolute;right:-130px;top:-210px;width:520px;height:520px;border-radius:50%;background:#32c7ba24;pointer-events:none}
+.pod-hero-copy{position:relative;z-index:2}
+.pod-hero .pod-kicker,.pod-kicker{color:#72dcd3!important}
+.pod-hero h1{color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:750;letter-spacing:-2.6px;line-height:1.03}
+.pod-hero h1 span{color:#72ded4}
+.pod-hero-copy>p:not(.pod-kicker){color:#d8e9ec}
+.pod-button{background:#14b8ad;color:#062f43;border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:.1px}
+.pod-hero-photos{position:relative;z-index:1}
+.pod-hero-photos .hero-photo-main,.pod-hero-photos .hero-photo-small{border:6px solid #073c52;box-shadow:0 18px 40px #001d2b55}
+.hero-photo-caption{background:#12b9ae;color:#063249;font-weight:800}
+.pod-intro{background:#f6faf9}
+.pod-intro>.pod-kicker{color:#078e91!important}
+.pod-intro>h2{color:#0a3045;font-family:Arial,Helvetica,sans-serif;font-weight:750;letter-spacing:-1.5px}
+.pod-intro>p:not(.pod-kicker){color:#647a84}
+.pod-grid{gap:20px}
+.pod-card{border:1px solid #e1eceb;border-radius:7px;background:#fff;box-shadow:0 7px 22px #0c45500b}
+.pod-card:hover{border-color:#83d5ce;box-shadow:0 14px 30px #0c455015}
+.product-stage{background:#eaf1ef!important}
+.product-stage label{color:#087e83;background:#ffffffed;border-radius:3px;font-weight:700}
+.pod-card-info h3{color:#10364a;font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:-.25px}
+.pod-card-info p{color:#637883}
+.pod-card-info a{color:#078b8d;border-color:#79cfc8}
+.pod-order-note{background:#eaf3f1;border:1px solid #d7e9e6;border-radius:7px}
+.pod-order-note strong{color:#0b4053}
+.pod-order-note span,.pod-order-note p{color:#526e78}
+.pod-bottom{background:linear-gradient(115deg,#062f49,#087f87);color:#fff}
+.pod-bottom .pod-kicker{color:#8ce7df!important}
+.pod-bottom h2{color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:750}
+.pod-bottom>p:not(.pod-kicker){color:#d8e9ec}
+.pod-bottom .pod-button{background:#14b8ad;color:#062f43}
+.pod-page footer{background:#061f34;border-top:0;color:#d5e6e8}
+.pod-page footer .brand{color:#fff}
+.pod-page footer .brand-mark{background:#0aa19d;color:#fff}
+.pod-page footer p,.pod-page footer small{color:#aac2c9}
+@media(max-width:760px){
+ .pod-hero{padding:48px 22px 24px;gap:24px}
+ .pod-hero h1{font-size:clamp(42px,10.5vw,58px);letter-spacing:-1.8px}
+ .pod-hero-photos .hero-photo-main,.pod-hero-photos .hero-photo-small{border-width:5px}
+ .pod-intro{padding:56px 18px 64px}
+ .pod-intro>h2{font-size:clamp(30px,8vw,38px)}
+ .pod-grid{gap:12px}
+ .pod-card{border-radius:5px}
+ .pod-card-info h3{font-size:15px}
+ .pod-card-info a{color:#078b8d}
+}
