@@ -19,6 +19,23 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 
+
+<style>
+.pc-payment{padding:64px 6%;background:#f2f7f8}.pc-payment-inner{max-width:1000px;margin:auto;text-align:center}.pc-payment-inner h2{font-size:clamp(1.9rem,4vw,2.8rem);margin:8px 0}.pc-payment-lead{max-width:680px;margin:0 auto 28px;line-height:1.65;opacity:.78}.pc-payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;text-align:left}.pc-payment-card{background:#fff;border:1px solid rgba(7,91,112,.16);border-radius:18px;padding:26px;box-shadow:0 12px 32px rgba(12,40,55,.06)}.pc-payment-icon{display:inline-block;background:#e4f2f4;color:#075b70;padding:7px 12px;border-radius:20px;font-weight:800;font-size:.8rem;letter-spacing:.06em}.pc-payment-card h3{font-size:1.35rem;margin:14px 0 8px}.pc-payment-card p{opacity:.78;line-height:1.55}.pc-upi-id{display:block;font-size:1.15rem;letter-spacing:.02em;margin:12px 0}.pc-copy-upi,.pc-upi-open,.pc-cod-link{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:12px 16px;margin:4px 6px 8px 0;background:#075b70;color:#fff;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.pc-upi-open{background:#e5eff1;color:#075b70}.pc-cod-link{margin-top:8px}.pc-payment-card small{display:block;line-height:1.55;opacity:.7;margin-top:10px}.pc-payment-note{max-width:800px;margin:22px auto 0;font-size:.88rem;line-height:1.6;opacity:.75}@media(max-width:650px){.pc-payment{padding:46px 5%}.pc-payment-grid{grid-template-columns:1fr}}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var copyButton=document.getElementById("pc-copy-upi");
+  var status=document.getElementById("pc-copy-status");
+  if(copyButton){copyButton.addEventListener("click",function(){
+    var upi="735559qa@axl";
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(upi).then(function(){status.textContent="UPI ID copied. Open your UPI app and verify the recipient name before paying.";}).catch(function(){status.textContent="Please copy this UPI ID manually: "+upi;});
+    }else{status.textContent="Please copy this UPI ID manually: "+upi;}
+  });}
+});
+</script>
+
 </head><body class="pod-page">
 <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><nav><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="pod.html" aria-current="page">POD Store</a><a href="contact.html" class="nav-cta">Contact</a></nav></header>
 <main>
@@ -50,6 +67,31 @@ document.addEventListener("DOMContentLoaded",function(){
     </article>
   </div>
   <p class="qikink-disclaimer">These are enquiry options, not live checkout. Price, stock, print and delivery will be confirmed on WhatsApp. No payment is taken on this page.</p>
+</section>
+
+
+<section class="pc-payment" id="payment-options">
+  <div class="pc-payment-inner">
+    <p class="pod-kicker">PAYMENT OPTIONS</p>
+    <h2>Choose how you would like to pay</h2>
+    <p class="pc-payment-lead">After we confirm your product, size, total price and delivery, choose a payment method below.</p>
+    <div class="pc-payment-grid">
+      <article class="pc-payment-card">
+        <span class="pc-payment-icon">UPI</span><h3>Pay by UPI</h3>
+        <p>PhonePe UPI ID</p><strong class="pc-upi-id">735559qa@axl</strong>
+        <button type="button" class="pc-copy-upi" id="pc-copy-upi">Copy UPI ID</button>
+        <a class="pc-upi-open" href="upi://pay?pa=735559qa@axl&amp;pn=PrimeConnect%20Services&amp;cu=INR">Open UPI app</a>
+        <small>Pay only after PrimeConnect confirms the final amount. Send payment screenshot on WhatsApp for manual verification.</small>
+      </article>
+      <article class="pc-payment-card">
+        <span class="pc-payment-icon">COD</span><h3>Cash on Delivery</h3>
+        <p>Ask us to check COD availability for your PIN code and product.</p>
+        <a class="pc-cod-link" href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20please%20check%20Cash%20on%20Delivery%20availability%20for%20my%20order.%20Please%20share%20the%20final%20price%20and%20delivery%20details.">Enquire for COD ↗</a>
+        <small>COD is not confirmed until availability, charges and order acceptance are verified.</small>
+      </article>
+    </div>
+    <p class="pc-payment-note" id="pc-copy-status" aria-live="polite">QR Code can be added later. Online payment confirmation is currently manual; this page does not automatically verify UPI payments or create Qikink orders.</p>
+  </div>
 </section>
 
 <section class="pod-intro" id="collections"><p class="pod-kicker">THE CUSTOM COLLECTION</p><h2>Little things. Big personality.</h2><p>Discover more ways to personalise your everyday. Choose an idea, share your design and ask us to confirm availability, print options and pricing.</p>
