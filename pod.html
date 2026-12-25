@@ -96,83 +96,110 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 <style>
-#manual-order{padding:58px 6%;background:#f8fbfc}.manual-order-inner{max-width:850px;margin:auto;background:#fff;border:1px solid #dce8eb;border-radius:20px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 38px rgba(12,40,55,.07)}.manual-order-inner h2{text-align:center;margin:8px 0 10px;font-size:clamp(1.8rem,4vw,2.6rem)}.manual-order-inner>p{text-align:center;line-height:1.6;opacity:.75}.manual-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.manual-field{display:flex;flex-direction:column;gap:7px}.manual-field.full{grid-column:1/-1}.manual-field label{font-weight:650}.manual-field input,.manual-field select,.manual-field textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #cbd8dc;border-radius:10px;background:white;color:#172d38;font:inherit}.manual-payment-choice{display:flex;gap:18px;flex-wrap:wrap;padding:12px 0}.manual-payment-choice label{display:flex;align-items:center;gap:7px}.manual-submit{width:100%;border:0;border-radius:10px;background:#075b70;color:#fff;padding:15px;font:inherit;font-weight:750;cursor:pointer;margin-top:12px}.manual-note{font-size:.88rem;line-height:1.6;opacity:.75;margin-top:14px}@media(max-width:620px){.manual-form-grid{grid-template-columns:1fr}.manual-field.full{grid-column:auto}}
+#custom-order{padding:58px 5%;background:linear-gradient(145deg,#f2f7f8,#e8f1f3);scroll-margin-top:20px}
+.order-shell{max-width:1080px;margin:auto;background:#fff;border:1px solid #dce8eb;border-radius:24px;padding:clamp(20px,4vw,40px);box-shadow:0 18px 48px rgba(12,40,55,.09)}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.order-title{flex:1;min-width:220px}.order-title h2{font-size:clamp(1.8rem,4vw,2.55rem);margin:8px 0}.order-title p{line-height:1.6;opacity:.75;margin:0}
+.mini-payments{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.mini-payments a{font-size:.78rem;font-weight:800;text-decoration:none;padding:9px 12px;border-radius:999px;background:#e7f2f4;color:#075b70;border:1px solid #cfe1e5}
+.mini-payments a:last-child{background:#075b70;color:#fff;border-color:#075b70}
+.order-steps{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+.order-step{font-size:.78rem;font-weight:750;color:#47616b;background:#f0f5f6;border-radius:999px;padding:8px 12px}
+.order-step.active{background:#075b70;color:#fff}
+.order-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.order-field{display:flex;flex-direction:column;gap:7px}.order-field.full{grid-column:1/-1}
+.order-field label{font-weight:700;color:#203943}
+.order-field input,.order-field select,.order-field textarea{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #cbd8dc;border-radius:11px;background:#fff;color:#172d38;font:inherit}
+.order-field input:focus,.order-field select:focus,.order-field textarea:focus{outline:2px solid #8ac4ce;border-color:#075b70}
+.order-hint{font-size:.82rem;line-height:1.5;color:#637780;margin:0}
+.order-preview{margin-top:22px;padding:18px;border:1px solid #dce8eb;border-radius:16px;background:#f8fbfc}
+.order-preview h3{margin:0 0 12px;font-size:1.1rem}
+.preview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,230px);gap:18px;align-items:center}
+.preview-copy{line-height:1.65;color:#405861;overflow-wrap:anywhere}.preview-copy strong{color:#173743}
+.preview-image-wrap{min-height:130px;display:flex;align-items:center;justify-content:center;background:#edf3f4;border-radius:12px;overflow:hidden}
+.preview-image-wrap img{display:none;max-width:100%;max-height:220px;object-fit:contain}
+.preview-placeholder{font-size:.82rem;color:#71858c;text-align:center;padding:16px}
+.order-submit{width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#075b70,#087f8c);color:#fff;padding:16px;font:inherit;font-weight:800;cursor:pointer;margin-top:20px;box-shadow:0 9px 20px rgba(7,91,112,.18)}
+.order-note{font-size:.84rem;line-height:1.6;color:#647780;margin:14px 0 0}
+.payment-mini-detail{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#f2f7f8;font-size:.84rem;line-height:1.55}
+.payment-mini-detail:target{display:block}
+@media(max-width:650px){.order-grid{grid-template-columns:1fr}.order-field.full{grid-column:auto}.preview-layout{grid-template-columns:1fr}.preview-image-wrap{min-height:110px}.order-shell{padding:20px}.mini-payments{justify-content:flex-start}}
 </style>
-<section id="manual-order">
- <div class="manual-order-inner">
-  <p class="pod-kicker">PRIMECONNECT · MANUAL CHECKOUT</p>
-  <h2>Place your order request</h2>
-  <p>Fill in your details. Your order request will open in WhatsApp. We will confirm the final price, availability and delivery before you pay.</p>
-  <form id="manual-order-form">
-   <div class="manual-form-grid">
-    <div class="manual-field full"><label for="manual-product">Product</label><select id="manual-product" name="product" required><option value="">Choose product</option><option>Custom T-shirt 1 (Bk)</option><option>Custom White T-shirt</option></select></div>
-    <div class="manual-field full"><label for="manual-size">Size / Store SKU</label><select id="manual-size" name="size" required>
-      <option value="">Select product size</option>
-      <option value="XS|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hua">T-shirt 1 - XS</option><option value="S|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hub">T-shirt 1 - S</option><option value="M|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuU">T-shirt 1 - M</option><option value="L|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuV">T-shirt 1 - L</option><option value="XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kc">T-shirt 1 - XL</option><option value="XXL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kd">T-shirt 1 - XXL</option><option value="3XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Ke">T-shirt 1 - 3XL</option>
-      <option value="XS|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KV">White T-shirt - XS</option><option value="S|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kf">White T-shirt - S</option><option value="M|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KY">White T-shirt - M</option><option value="L|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KZ">White T-shirt - L</option><option value="XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Ka">White T-shirt - XL</option><option value="XXL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kb">White T-shirt - XXL</option><option value="3XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KU">White T-shirt - 3XL</option>
-    </select></div>
-    <div class="manual-field"><label for="manual-customer">Full name</label><input id="manual-customer" name="customer" autocomplete="name" required></div>
-    <div class="manual-field"><label for="manual-mobile">Mobile number</label><input id="manual-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" required></div>
-    <div class="manual-field full"><label for="manual-address">Full delivery address</label><textarea id="manual-address" name="address" rows="3" autocomplete="street-address" required></textarea></div>
-    <div class="manual-field"><label for="manual-city">City / District</label><input id="manual-city" name="city" required></div>
-    <div class="manual-field"><label for="manual-state">State</label><input id="manual-state" name="state" required></div>
-    <div class="manual-field"><label for="manual-pin">PIN code</label><input id="manual-pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
-   </div>
-   <button class="manual-submit" type="submit">Send order request on WhatsApp</button>
-  </form>
-  <p class="manual-note">Important: This is a manual order request, not a confirmed order. We will check Qikink availability, total price, shipping and COD serviceability first. For UPI, pay only after receiving the confirmed amount and instructions. Never share your UPI PIN or OTP.</p>
- </div>
-</section>
-\n<section class="pc-payment" id="payment-options">
-  <div class="pc-payment-inner">
-    <p class="pod-kicker">PAYMENT OPTIONS</p>
-    <div class="pc-payment-grid">
-      <article class="pc-payment-card">
-        <span class="pc-payment-icon">UPI</span><h3>Pay by UPI</h3>
-        <p>PhonePe UPI ID</p><strong class="pc-upi-id">735559qa@axl</strong>
-        <button type="button" class="pc-copy-upi" id="pc-copy-upi">Copy UPI ID</button>
-        <a class="pc-upi-open" href="upi://pay?pa=735559qa@axl&amp;pn=PrimeConnect%20Services&amp;cu=INR">Open UPI app</a>
-        <small>Pay only after PrimeConnect confirms the final amount. Send payment screenshot on WhatsApp for manual verification.</small>
-      </article>
-      <article class="pc-payment-card">
-        <span class="pc-payment-icon">COD</span><h3>Cash on Delivery</h3>
-        <p>Ask us to check COD availability for your PIN code and product.</p>
-        <a class="pc-cod-link" href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20please%20check%20Cash%20on%20Delivery%20availability%20for%20my%20order.%20Please%20share%20the%20final%20price%20and%20delivery%20details.">Enquire for COD ↗</a>
-        <small>COD is not confirmed until availability, charges and order acceptance are verified.</small>
-      </article>
-    </div>
-    <p class="pc-payment-note" id="pc-copy-status" aria-live="polite">QR Code can be added later. Payment confirmation and Qikink order placement are handled manually by PrimeConnect after checking your order request.</p>
+<section id="custom-order">
+ <div class="order-shell">
+  <div class="order-top">
+   <div class="order-title"><p class="pod-kicker">PRIMECONNECT · CUSTOM PRINT STUDIO</p><h2>Customise your product</h2><p>Choose a product, add your own name or artwork, check the preview and send your order request.</p></div>
+   <div class="mini-payments" aria-label="Payment options"><a href="#upi-info">UPI</a><a href="#cod-info">COD</a></div>
   </div>
-</section>
-
-
-<style>
-.custom-print-section{padding:58px 6%;background:#f2f7f8}.custom-print-inner{max-width:850px;margin:auto;background:#fff;border:1px solid #dce8eb;border-radius:20px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 38px rgba(12,40,55,.07)}.custom-print-inner h2{text-align:center;font-size:clamp(1.8rem,4vw,2.5rem);margin:8px 0}.custom-print-inner>p{text-align:center;line-height:1.6;opacity:.76}.custom-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.custom-print-field{display:flex;flex-direction:column;gap:7px}.custom-print-field.full{grid-column:1/-1}.custom-print-field label{font-weight:650}.custom-print-field input,.custom-print-field select,.custom-print-field textarea{box-sizing:border-box;width:100%;padding:13px;border:1px solid #cbd8dc;border-radius:10px;font:inherit}.custom-print-submit{width:100%;padding:15px;border:0;border-radius:10px;background:#075b70;color:white;font:inherit;font-weight:750;margin-top:16px}.custom-print-note{font-size:.88rem;line-height:1.6;opacity:.75}@media(max-width:620px){.custom-print-grid{grid-template-columns:1fr}.custom-print-field.full{grid-column:auto}}
-</style>
-<section class="custom-print-section" id="custom-print">
- <div class="custom-print-inner">
-  <p class="pod-kicker">MAKE IT YOURS</p><h2>Custom design & name printing</h2>
-  <p>Apna naam, text ya design print karwana hai? Details bhejiye. Design file WhatsApp chat mein alag se attach kar sakte hain.</p>
-  <form id="custom-print-form"><div class="custom-print-grid">
-   <div class="custom-print-field"><label for="custom-item">Product</label><select id="custom-item" required><option value="">Choose product</option><option>T-shirt</option><option>Mug</option><option>Mobile cover</option><option>Hoodie</option><option>Tote bag</option><option>Cap</option><option>Cushion cover</option><option>Bottle</option><option>Notebook</option><option>Poster / Wall art</option><option>Bedsheet / Home linen</option><option>Other</option></select></div>
-   <div class="custom-print-field"><label for="custom-name">Name to print (if any)</label><input id="custom-name" placeholder="Enter name"></div>
-   <div class="custom-print-field full"><label for="custom-text">Text / quote to print</label><input id="custom-text" placeholder="Write exact spelling and wording"></div>
-   <div class="custom-print-field"><label for="custom-place">Print placement</label><select id="custom-place"><option>Front</option><option>Back</option><option>Both front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
-   <div class="custom-print-field"><label for="custom-file">Choose design/photo (optional)</label><input id="custom-file" type="file" accept="image/*,.pdf"></div>
-   <div class="custom-print-field full"><label for="custom-notes">Other instructions</label><textarea id="custom-notes" rows="3" placeholder="Colour, size, design idea or any other details"></textarea></div>
-  </div><button class="custom-print-submit" type="submit">Send custom print details on WhatsApp</button></form>
-  <p class="custom-print-note">Important: File automatically WhatsApp par attach nahi hoti. WhatsApp khulne ke baad paperclip / attachment icon se apni selected design/photo bhej dein. Payment se pehle hum design, print possibility aur final price confirm karenge.</p>
+  <div class="payment-mini-detail" id="upi-info"><strong>UPI payment</strong><br>UPI ID: 735559qa@axl<br>Pay only after PrimeConnect confirms your design, final amount and delivery. Verify recipient details before paying.</div>
+  <div class="payment-mini-detail" id="cod-info"><strong>Cash on Delivery</strong><br>COD is subject to product and PIN-code serviceability. Ask us to confirm availability and any COD charges before order acceptance.</div>
+  <div class="order-steps"><span class="order-step active">1 · Product & size</span><span class="order-step">2 · Your design</span><span class="order-step">3 · Preview</span><span class="order-step">4 · Order request</span></div>
+  <form id="custom-order-form">
+   <div class="order-grid">
+    <div class="order-field"><label for="order-product">Choose product</label><select id="order-product" name="product" required><option value="">Select a product</option><option>Custom T-shirt 1 (BK)</option><option>Custom White T-shirt</option><option>Printed Mug</option><option>Mobile Cover</option><option>Custom Hoodie</option><option>Tote Bag</option><option>Custom Cap</option><option>Cushion Cover</option><option>Printed Bottle</option><option>Notebook / Journal</option><option>Poster / Wall Art</option><option>Bedsheet / Home Linen</option><option>Other custom product</option></select></div>
+    <div class="order-field"><label for="order-size">Size / variant</label><select id="order-size" name="size" required><option value="">Choose product first</option></select><p class="order-hint" id="variant-hint">Available size or variant options will appear here.</p></div>
+    <div class="order-field"><label for="order-nameprint">Name to print (optional)</label><input id="order-nameprint" name="nameprint" maxlength="50" placeholder="Enter exact name"></div>
+    <div class="order-field"><label for="order-placement">Print placement</label><select id="order-placement" name="placement"><option>Front</option><option>Back</option><option>Front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
+    <div class="order-field full"><label for="order-text">Text / quote to print</label><textarea id="order-text" name="printtext" rows="2" maxlength="250" placeholder="Type exact wording and spelling"></textarea></div>
+    <div class="order-field full"><label for="order-file">Upload your design / photo (optional)</label><input id="order-file" name="designfile" type="file" accept="image/*,.pdf"><p class="order-hint">Image preview is shown below. If you select a PDF, attach it manually in WhatsApp after the chat opens.</p></div>
+    <div class="order-field"><label for="order-customer">Your full name</label><input id="order-customer" name="customer" autocomplete="name" required></div>
+    <div class="order-field"><label for="order-mobile">Mobile number</label><input id="order-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" required></div>
+    <div class="order-field full"><label for="order-address">Full delivery address</label><textarea id="order-address" name="address" rows="2" autocomplete="street-address" required></textarea></div>
+    <div class="order-field"><label for="order-city">City / District</label><input id="order-city" name="city" required></div>
+    <div class="order-field"><label for="order-state">State</label><input id="order-state" name="state" required></div>
+    <div class="order-field"><label for="order-pin">PIN code</label><input id="order-pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
+    <div class="order-field"><label for="order-payment">Preferred payment method</label><select id="order-payment" name="payment" required><option value="">Choose payment method</option><option>UPI (after confirmation)</option><option>Cash on Delivery (subject to availability)</option></select></div>
+    <div class="order-field full"><label for="order-notes">Additional instructions (optional)</label><textarea id="order-notes" name="notes" rows="2" placeholder="Colour preference, device model for cover, or any other detail"></textarea></div>
+   </div>
+   <div class="order-preview" aria-live="polite"><h3>Your design preview</h3><div class="preview-layout"><div class="preview-copy" id="order-preview-copy">Your selected product, size and custom text will appear here as you fill the form.</div><div class="preview-image-wrap"><img id="order-preview-image" alt="Your uploaded design preview"><span class="preview-placeholder" id="order-preview-placeholder">Your uploaded image preview will appear here.</span></div></div></div>
+   <button class="order-submit" type="submit">Place Your Order Request on WhatsApp</button>
+  </form>
+  <p class="order-note">This sends an order request to PrimeConnect on WhatsApp; it does not automatically charge you or place an order with Qikink. We will confirm print feasibility, final price, shipping and payment/COD availability first. Your selected file does not attach automatically—please attach it in the WhatsApp chat after it opens. Never share your UPI PIN or OTP.</p>
  </div>
 </section>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
- var cf=document.getElementById("custom-print-form");
- if(cf)cf.addEventListener("submit",function(e){
-  e.preventDefault();if(!cf.reportValidity())return;
-  var file=document.getElementById("custom-file").files[0];
-  var lines=["Hello PrimeConnect Services, I want a custom print order.","Product: "+document.getElementById("custom-item").value,"Name to print: "+(document.getElementById("custom-name").value||"Not specified"),"Text / quote: "+(document.getElementById("custom-text").value||"Not specified"),"Print placement: "+document.getElementById("custom-place").value,"Other instructions: "+(document.getElementById("custom-notes").value||"None"),"Design file selected: "+(file?file.name:"No file selected"),"Please confirm design feasibility, final price and delivery before payment."];
+ var form=document.getElementById("custom-order-form");
+ if(!form)return;
+ var product=document.getElementById("order-product"), size=document.getElementById("order-size");
+ var fileInput=document.getElementById("order-file"), previewImg=document.getElementById("order-preview-image"), placeholder=document.getElementById("order-preview-placeholder");
+ var variants={
+  "Custom T-shirt 1 (BK)":[["XS","XS|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hua"],["S","S|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hub"],["M","M|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuU"],["L","L|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuV"],["XL","XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kc"],["XXL","XXL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kd"],["3XL","3XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Ke"]],
+  "Custom White T-shirt":[["XS","XS|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KV"],["S","S|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kf"],["M","M|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KY"],["L","L|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KZ"],["XL","XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Ka"],["XXL","XXL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kb"],["3XL","3XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KU"]]
+ };
+ function updateVariants(){
+  var p=product.value;size.innerHTML="";
+  var first=document.createElement("option");first.value="";first.textContent="Select size / variant";size.appendChild(first);
+  if(variants[p]){variants[p].forEach(function(v){var o=document.createElement("option");o.value=v[1];o.textContent=v[0];size.appendChild(o);});document.getElementById("variant-hint").textContent="Select the available T-shirt size.";}
+  else if(p==="Printed Mug"||p==="Printed Bottle"){["Standard"].forEach(addSimple);document.getElementById("variant-hint").textContent="Standard variant; exact model and availability will be confirmed.";}
+  else if(p==="Mobile Cover"){addSimple("Enter phone model in additional instructions");document.getElementById("variant-hint").textContent="Please type your exact phone brand and model in Additional instructions.";}
+  else if(p){["S","M","L","XL","XXL","3XL","Not sure - please advise"].forEach(addSimple);document.getElementById("variant-hint").textContent="Sizes and variants depend on the product; we will confirm availability.";}
+  else{document.getElementById("variant-hint").textContent="Available size or variant options will appear here.";}
+  updatePreview();
+  function addSimple(label){var o=document.createElement("option");o.value=label;o.textContent=label;size.appendChild(o);}
+ }
+ function updatePreview(){
+  var text="<strong>Product:</strong> "+(product.value||"Not selected")+"<br><strong>Size / variant:</strong> "+(size.options[size.selectedIndex]?size.options[size.selectedIndex].text:"Not selected")+"<br><strong>Name:</strong> "+(document.getElementById("order-nameprint").value||"Not added")+"<br><strong>Text:</strong> "+(document.getElementById("order-text").value||"Not added")+"<br><strong>Placement:</strong> "+document.getElementById("order-placement").value;
+  document.getElementById("order-preview-copy").innerHTML=text;
+ }
+ product.addEventListener("change",updateVariants);
+ form.addEventListener("input",updatePreview);form.addEventListener("change",updatePreview);
+ fileInput.addEventListener("change",function(){
+  var f=fileInput.files[0];if(!f){previewImg.style.display="none";placeholder.style.display="block";return;}
+  if(f.type.indexOf("image/")===0){previewImg.src=URL.createObjectURL(f);previewImg.style.display="block";placeholder.style.display="none";}
+  else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name;placeholder.style.display="block";}
+ });
+ document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Custom Print";a.href="#custom-order";a.addEventListener("click",function(){product.value=a.dataset.product||"Custom T-shirt 1 (BK)";updateVariants();});});
+ document.querySelectorAll(".pod-card-info a").forEach(function(a){
+  var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
+  if(heading){a.href="#custom-order";a.textContent="Custom Print";a.addEventListener("click",function(){var name=heading.textContent.trim();var match=Array.from(product.options).find(function(o){return o.text.toLowerCase().indexOf(name.toLowerCase().replace("custom ",""))>=0;});product.value=match?match.value:"Other custom product";updateVariants();});}
+ });
+ form.addEventListener("submit",function(e){
+  e.preventDefault();if(!form.reportValidity())return;
+  var d=new FormData(form), chosen=(d.get("size")||"").split("|"), f=fileInput.files[0];
+  var lines=["Hello PrimeConnect Services, I want to place a custom print order request.","Product: "+d.get("product"),"Size / variant: "+(chosen[0]||"Not specified"),"Store SKU: "+(chosen[1]||"Not applicable"),"Name to print: "+(d.get("nameprint")||"Not specified"),"Text / quote: "+(d.get("printtext")||"Not specified"),"Print placement: "+d.get("placement"),"Design file: "+(f?f.name:"Not selected"),"Customer: "+d.get("customer"),"Mobile: "+d.get("mobile"),"Delivery address: "+d.get("address"),"City / District: "+d.get("city"),"State: "+d.get("state"),"PIN code: "+d.get("pin"),"Preferred payment: "+d.get("payment"),"Additional instructions: "+(d.get("notes")||"None"),"Please confirm print feasibility, total price, shipping, payment/COD availability and order acceptance before I pay."];
   window.open("https://wa.me/918416821869?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
-  if(file)alert("WhatsApp chat open hone ke baad attachment icon dabakar "+file.name+" file bhej dein. File automatic attach nahi hoti.");
+  if(f)alert("WhatsApp chat open hone ke baad attachment icon se "+f.name+" file bhej dein. File automatic attach nahi hoti.");
  });
 });
 </script>
