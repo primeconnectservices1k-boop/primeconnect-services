@@ -35,7 +35,6 @@ document.addEventListener("DOMContentLoaded",function(){
         "City: "+data.get("city"),
         "State: "+data.get("state"),
         "PIN code: "+data.get("pin"),
-        "Payment preference: "+data.get("payment"),
         "Please confirm final price, shipping, availability and payment instructions before I pay."
       ];
       window.open("https://wa.me/918416821869?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
@@ -118,7 +117,6 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="manual-field"><label for="manual-city">City / District</label><input id="manual-city" name="city" required></div>
     <div class="manual-field"><label for="manual-state">State</label><input id="manual-state" name="state" required></div>
     <div class="manual-field"><label for="manual-pin">PIN code</label><input id="manual-pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
-    <div class="manual-field"><label>Payment preference</label><div class="manual-payment-choice"><label><input type="radio" name="payment" value="UPI (manual)" required> UPI</label><label><input type="radio" name="payment" value="COD request"> COD</label></div></div>
    </div>
    <button class="manual-submit" type="submit">Send order request on WhatsApp</button>
   </form>
@@ -128,7 +126,7 @@ document.addEventListener("DOMContentLoaded",function(){
 \n<section class="pc-payment" id="payment-options">
   <div class="pc-payment-inner">
     <p class="pod-kicker">PAYMENT OPTIONS</p>
-    <h2>Choose how you would like to pay</h2>
+    <h2>Payment after order confirmation</h2>
     <p class="pc-payment-lead">After we confirm your product, size, total price and delivery, choose a payment method below.</p>
     <div class="pc-payment-grid">
       <article class="pc-payment-card">
@@ -148,6 +146,38 @@ document.addEventListener("DOMContentLoaded",function(){
     <p class="pc-payment-note" id="pc-copy-status" aria-live="polite">QR Code can be added later. Payment confirmation and Qikink order placement are handled manually by PrimeConnect after checking your order request.</p>
   </div>
 </section>
+
+
+<style>
+.custom-print-section{padding:58px 6%;background:#f2f7f8}.custom-print-inner{max-width:850px;margin:auto;background:#fff;border:1px solid #dce8eb;border-radius:20px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 38px rgba(12,40,55,.07)}.custom-print-inner h2{text-align:center;font-size:clamp(1.8rem,4vw,2.5rem);margin:8px 0}.custom-print-inner>p{text-align:center;line-height:1.6;opacity:.76}.custom-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.custom-print-field{display:flex;flex-direction:column;gap:7px}.custom-print-field.full{grid-column:1/-1}.custom-print-field label{font-weight:650}.custom-print-field input,.custom-print-field select,.custom-print-field textarea{box-sizing:border-box;width:100%;padding:13px;border:1px solid #cbd8dc;border-radius:10px;font:inherit}.custom-print-submit{width:100%;padding:15px;border:0;border-radius:10px;background:#075b70;color:white;font:inherit;font-weight:750;margin-top:16px}.custom-print-note{font-size:.88rem;line-height:1.6;opacity:.75}@media(max-width:620px){.custom-print-grid{grid-template-columns:1fr}.custom-print-field.full{grid-column:auto}}
+</style>
+<section class="custom-print-section" id="custom-print">
+ <div class="custom-print-inner">
+  <p class="pod-kicker">MAKE IT YOURS</p><h2>Custom design & name printing</h2>
+  <p>Apna naam, text ya design print karwana hai? Details bhejiye. Design file WhatsApp chat mein alag se attach kar sakte hain.</p>
+  <form id="custom-print-form"><div class="custom-print-grid">
+   <div class="custom-print-field"><label for="custom-item">Product</label><select id="custom-item" required><option value="">Choose product</option><option>T-shirt</option><option>Mug</option><option>Mobile cover</option><option>Hoodie</option><option>Tote bag</option><option>Cap</option><option>Cushion cover</option><option>Bottle</option><option>Notebook</option><option>Poster / Wall art</option><option>Bedsheet / Home linen</option><option>Other</option></select></div>
+   <div class="custom-print-field"><label for="custom-name">Name to print (if any)</label><input id="custom-name" placeholder="Enter name"></div>
+   <div class="custom-print-field full"><label for="custom-text">Text / quote to print</label><input id="custom-text" placeholder="Write exact spelling and wording"></div>
+   <div class="custom-print-field"><label for="custom-place">Print placement</label><select id="custom-place"><option>Front</option><option>Back</option><option>Both front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
+   <div class="custom-print-field"><label for="custom-file">Choose design/photo (optional)</label><input id="custom-file" type="file" accept="image/*,.pdf"></div>
+   <div class="custom-print-field full"><label for="custom-notes">Other instructions</label><textarea id="custom-notes" rows="3" placeholder="Colour, size, design idea or any other details"></textarea></div>
+  </div><button class="custom-print-submit" type="submit">Send custom print details on WhatsApp</button></form>
+  <p class="custom-print-note">Important: File automatically WhatsApp par attach nahi hoti. WhatsApp khulne ke baad paperclip / attachment icon se apni selected design/photo bhej dein. Payment se pehle hum design, print possibility aur final price confirm karenge.</p>
+ </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ var cf=document.getElementById("custom-print-form");
+ if(cf)cf.addEventListener("submit",function(e){
+  e.preventDefault();if(!cf.reportValidity())return;
+  var file=document.getElementById("custom-file").files[0];
+  var lines=["Hello PrimeConnect Services, I want a custom print order.","Product: "+document.getElementById("custom-item").value,"Name to print: "+(document.getElementById("custom-name").value||"Not specified"),"Text / quote: "+(document.getElementById("custom-text").value||"Not specified"),"Print placement: "+document.getElementById("custom-place").value,"Other instructions: "+(document.getElementById("custom-notes").value||"None"),"Design file selected: "+(file?file.name:"No file selected"),"Please confirm design feasibility, final price and delivery before payment."];
+  window.open("https://wa.me/918416821869?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
+  if(file)alert("WhatsApp chat open hone ke baad attachment icon dabakar "+file.name+" file bhej dein. File automatic attach nahi hoti.");
+ });
+});
+</script>
 
 <section class="pod-intro" id="collections"><p class="pod-kicker">THE CUSTOM COLLECTION</p><h2>Little things. Big personality.</h2><p>Discover more ways to personalise your everyday. Choose an idea, share your design and ask us to confirm availability, print options and pricing.</p>
 <div class="pod-grid">
