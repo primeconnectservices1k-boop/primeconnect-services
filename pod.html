@@ -178,8 +178,9 @@ document.addEventListener("DOMContentLoaded",function(){
   updatePreview();
   function addSimple(label){var o=document.createElement("option");o.value=label;o.textContent=label;size.appendChild(o);}
  }
+ function safeText(value){return String(value).replace(/[&<>"\']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch];});}
  function updatePreview(){
-  var text="<strong>Product:</strong> "+(product.value||"Not selected")+"<br><strong>Size / variant:</strong> "+(size.options[size.selectedIndex]?size.options[size.selectedIndex].text:"Not selected")+"<br><strong>Name:</strong> "+(document.getElementById("order-nameprint").value||"Not added")+"<br><strong>Text:</strong> "+(document.getElementById("order-text").value||"Not added")+"<br><strong>Placement:</strong> "+document.getElementById("order-placement").value;
+  var text="<strong>Product:</strong> "+safeText(product.value||"Not selected")+"<br><strong>Size / variant:</strong> "+safeText(size.options[size.selectedIndex]?size.options[size.selectedIndex].text:"Not selected")+"<br><strong>Name:</strong> "+safeText(document.getElementById("order-nameprint").value||"Not added")+"<br><strong>Text:</strong> "+safeText(document.getElementById("order-text").value||"Not added")+"<br><strong>Placement:</strong> "+safeText(document.getElementById("order-placement").value);
   document.getElementById("order-preview-copy").innerHTML=text;
  }
  product.addEventListener("change",updateVariants);
@@ -189,7 +190,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(f.type.indexOf("image/")===0){previewImg.src=URL.createObjectURL(f);previewImg.style.display="block";placeholder.style.display="none";}
   else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name;placeholder.style.display="block";}
  });
- document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Custom Print";a.href="#custom-order";a.addEventListener("click",function(){product.value=a.dataset.product||"Custom T-shirt 1 (BK)";updateVariants();});});
+ document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Custom Print";a.href="#custom-order";a.addEventListener("click",function(){var wanted=a.dataset.product||"Custom T-shirt 1 (BK)";product.value=(wanted.toLowerCase().indexOf("white")>=0)?"Custom White T-shirt":"Custom T-shirt 1 (BK)";updateVariants();});});
  document.querySelectorAll(".pod-card-info a").forEach(function(a){
   var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
   if(heading){a.href="#custom-order";a.textContent="Custom Print";a.addEventListener("click",function(){var name=heading.textContent.trim();var match=Array.from(product.options).find(function(o){return o.text.toLowerCase().indexOf(name.toLowerCase().replace("custom ",""))>=0;});product.value=match?match.value:"Other custom product";updateVariants();});}
