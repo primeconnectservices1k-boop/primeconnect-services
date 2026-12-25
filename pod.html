@@ -6,16 +6,41 @@
 <script>
 document.addEventListener("DOMContentLoaded",function(){
   document.querySelectorAll(".qikink-order-link").forEach(function(link){
-    function updateLink(){
+    link.href="#manual-order";
+    link.textContent="Buy Now";
+    link.addEventListener("click",function(){
       var select=document.getElementById(link.dataset.select);
-      if(!select)return;
-      var parts=select.value.split("|");
-      var message="Hello PrimeConnect, I want to enquire about "+link.dataset.product+", size "+parts[0]+". Store SKU: "+parts[1]+". Please confirm availability, final price and delivery charges.";
-      link.href="https://wa.me/918416821869?text="+encodeURIComponent(message);
-    }
-    var select=document.getElementById(link.dataset.select);
-    if(select){select.addEventListener("change",updateLink);updateLink();}
+      var product=document.getElementById("manual-product");
+      if(select && product){
+        product.value=link.dataset.product;
+        document.getElementById("manual-size").value=select.value;
+      }
+    });
   });
+  var form=document.getElementById("manual-order-form");
+  if(form){
+    form.addEventListener("submit",function(event){
+      event.preventDefault();
+      if(!form.reportValidity())return;
+      var data=new FormData(form);
+      var selected=(data.get("size")||"").split("|");
+      var lines=[
+        "Hello PrimeConnect Services, I want to place an order request.",
+        "Product: "+data.get("product"),
+        "Size: "+(selected[0]||"Not applicable"),
+        "Store SKU: "+(selected[1]||"Not applicable"),
+        "Customer name: "+data.get("customer"),
+        "Mobile: "+data.get("mobile"),
+        "Address: "+data.get("address"),
+        "City: "+data.get("city"),
+        "State: "+data.get("state"),
+        "PIN code: "+data.get("pin"),
+        "Payment preference: "+data.get("payment"),
+        "Please confirm final price, shipping, availability and payment instructions before I pay."
+      ];
+      window.open("https://wa.me/918416821869?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
+    });
+  }
 });
 </script>
 
@@ -70,7 +95,37 @@ document.addEventListener("DOMContentLoaded",function(){
 </section>
 
 
-<section class="pc-payment" id="payment-options">
+
+<style>
+#manual-order{padding:58px 6%;background:#f8fbfc}.manual-order-inner{max-width:850px;margin:auto;background:#fff;border:1px solid #dce8eb;border-radius:20px;padding:clamp(22px,4vw,40px);box-shadow:0 14px 38px rgba(12,40,55,.07)}.manual-order-inner h2{text-align:center;margin:8px 0 10px;font-size:clamp(1.8rem,4vw,2.6rem)}.manual-order-inner>p{text-align:center;line-height:1.6;opacity:.75}.manual-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.manual-field{display:flex;flex-direction:column;gap:7px}.manual-field.full{grid-column:1/-1}.manual-field label{font-weight:650}.manual-field input,.manual-field select,.manual-field textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #cbd8dc;border-radius:10px;background:white;color:#172d38;font:inherit}.manual-payment-choice{display:flex;gap:18px;flex-wrap:wrap;padding:12px 0}.manual-payment-choice label{display:flex;align-items:center;gap:7px}.manual-submit{width:100%;border:0;border-radius:10px;background:#075b70;color:#fff;padding:15px;font:inherit;font-weight:750;cursor:pointer;margin-top:12px}.manual-note{font-size:.88rem;line-height:1.6;opacity:.75;margin-top:14px}@media(max-width:620px){.manual-form-grid{grid-template-columns:1fr}.manual-field.full{grid-column:auto}}
+</style>
+<section id="manual-order">
+ <div class="manual-order-inner">
+  <p class="pod-kicker">PRIMECONNECT · MANUAL CHECKOUT</p>
+  <h2>Place your order request</h2>
+  <p>Fill in your details. Your order request will open in WhatsApp. We will confirm the final price, availability and delivery before you pay.</p>
+  <form id="manual-order-form">
+   <div class="manual-form-grid">
+    <div class="manual-field full"><label for="manual-product">Product</label><select id="manual-product" name="product" required><option value="">Choose product</option><option>Custom T-shirt 1 (Bk)</option><option>Custom White T-shirt</option></select></div>
+    <div class="manual-field full"><label for="manual-size">Size / Store SKU</label><select id="manual-size" name="size" required>
+      <option value="">Select product size</option>
+      <option value="XS|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hua">T-shirt 1 - XS</option><option value="S|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hub">T-shirt 1 - S</option><option value="M|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuU">T-shirt 1 - M</option><option value="L|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuV">T-shirt 1 - L</option><option value="XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kc">T-shirt 1 - XL</option><option value="XXL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kd">T-shirt 1 - XXL</option><option value="3XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Ke">T-shirt 1 - 3XL</option>
+      <option value="XS|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KV">White T-shirt - XS</option><option value="S|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kf">White T-shirt - S</option><option value="M|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KY">White T-shirt - M</option><option value="L|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KZ">White T-shirt - L</option><option value="XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Ka">White T-shirt - XL</option><option value="XXL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kb">White T-shirt - XXL</option><option value="3XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KU">White T-shirt - 3XL</option>
+    </select></div>
+    <div class="manual-field"><label for="manual-customer">Full name</label><input id="manual-customer" name="customer" autocomplete="name" required></div>
+    <div class="manual-field"><label for="manual-mobile">Mobile number</label><input id="manual-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" required></div>
+    <div class="manual-field full"><label for="manual-address">Full delivery address</label><textarea id="manual-address" name="address" rows="3" autocomplete="street-address" required></textarea></div>
+    <div class="manual-field"><label for="manual-city">City / District</label><input id="manual-city" name="city" required></div>
+    <div class="manual-field"><label for="manual-state">State</label><input id="manual-state" name="state" required></div>
+    <div class="manual-field"><label for="manual-pin">PIN code</label><input id="manual-pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
+    <div class="manual-field"><label>Payment preference</label><div class="manual-payment-choice"><label><input type="radio" name="payment" value="UPI (manual)" required> UPI</label><label><input type="radio" name="payment" value="COD request"> COD</label></div></div>
+   </div>
+   <button class="manual-submit" type="submit">Send order request on WhatsApp</button>
+  </form>
+  <p class="manual-note">Important: This is a manual order request, not a confirmed order. We will check Qikink availability, total price, shipping and COD serviceability first. For UPI, pay only after receiving the confirmed amount and instructions. Never share your UPI PIN or OTP.</p>
+ </div>
+</section>
+\n<section class="pc-payment" id="payment-options">
   <div class="pc-payment-inner">
     <p class="pod-kicker">PAYMENT OPTIONS</p>
     <h2>Choose how you would like to pay</h2>
@@ -90,7 +145,7 @@ document.addEventListener("DOMContentLoaded",function(){
         <small>COD is not confirmed until availability, charges and order acceptance are verified.</small>
       </article>
     </div>
-    <p class="pc-payment-note" id="pc-copy-status" aria-live="polite">QR Code can be added later. Online payment confirmation is currently manual; this page does not automatically verify UPI payments or create Qikink orders.</p>
+    <p class="pc-payment-note" id="pc-copy-status" aria-live="polite">QR Code can be added later. Payment confirmation and Qikink order placement are handled manually by PrimeConnect after checking your order request.</p>
   </div>
 </section>
 
@@ -109,7 +164,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <article class="pod-card"><div class="product-stage stage-bedsheet"><img class="product-photo" src="https://item.elandrs.com/r/image/item/2024-07-22/73588363-074f-4fe2-b8e0-fb0b87c07b64.jpg?h=&q=90&w=1000" alt="Soft home linen and cushion lifestyle photograph" loading="lazy"><label>11 / HOME STYLE</label></div><div class="pod-card-info"><div><h3>Bedsheets & Home Linen</h3><p>Explore custom patterns and coordinated home accents.</p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20bedsheet%20or%20home%20linen.%20Please%20share%20available%20options%20and%20pricing." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 <article class="pod-card custom-card"><div class="custom-art"><div class="custom-orbit">✳</div><span>ONE OF A KIND<br><small>JUST LIKE YOU</small></span><b>✦</b></div><div class="pod-card-info"><div><h3>Something custom?</h3><p>Have a design, logo or gift idea? Let's discuss it.</p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20have%20a%20custom%20printing%20idea." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 </div>
-<div class="pod-order-note"><strong>How it works</strong><span>1. Choose a product</span><span>2. Share your design idea</span><span>3. Confirm product, delivery and final price</span><p>This is a product showcase and enquiry page, not a live checkout. Printing, shipping, availability and final pricing will be confirmed before accepting an order. No payment is collected on this page.</p></div>
+<div class="pod-order-note"><strong>How it works</strong><span>1. Choose a product</span><span>2. Share your design idea</span><span>3. Confirm product, delivery and final price</span><p>Place an order request using the manual checkout above. Final price, shipping and availability are confirmed by WhatsApp before payment.</p></div>
 </section>
 <section class="pod-bottom"><p class="pod-kicker">YOUR IDEA, OUR NEXT PROJECT</p><h2>Ready to make it yours?</h2><p>Message us with the product, design idea and delivery city. We'll check the available options before confirming.</p><a class="pod-button" href="https://wa.me/918416821869?text=Hello%20PrimeConnect%20Studio%2C%20I%20want%20to%20discuss%20a%20custom%20print%20order." target="_blank" rel="noopener">Chat on WhatsApp ↗</a></section>
 </main><footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><p>Custom print ideas by PrimeConnect Studio. Photography: Unsplash contributors.</p><small>© 2026 PrimeConnect Services. Product availability and pricing are confirmed individually.</small></footer></body></html>
