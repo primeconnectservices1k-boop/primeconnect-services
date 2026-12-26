@@ -100,6 +100,8 @@ document.addEventListener("DOMContentLoaded",function(){
    <div class="order-grid">
     <div class="order-field"><label for="order-product">Choose product</label><select id="order-product" name="product" required><option value="">Select a product</option><option>Custom T-shirt 1 (BK)</option><option>Male V Neck T-Shirt</option><option>Custom White T-shirt</option><option>Printed Mug</option><option>Mobile Cover</option><option>Custom Hoodie</option><option>Tote Bag</option><option>Custom Cap</option><option>Cushion Cover</option><option>Printed Bottle</option><option>Notebook / Journal</option><option>Poster / Wall Art</option><option>Bedsheet / Home Linen</option><option>Other custom product</option></select></div>
     <div class="order-field"><label for="order-size">Size / variant</label><select id="order-size" name="size" required><option value="">Choose product first</option></select><p class="order-hint" id="variant-hint">Available size or variant options will appear here.</p></div>
+    <div class="order-field"><label for="order-quantity">Quantity</label><input id="order-quantity" name="quantity" type="number" min="1" max="20" value="1" required><p class="order-hint">Choose 1–20 pieces.</p></div>
+    <div class="order-field full" id="pc-price-summary" style="padding:14px;border:1px solid #d9e5e9;border-radius:12px;background:#f7fafb"><strong>Order price summary</strong><p id="pc-price-lines" style="margin:8px 0 0">Select a verified product and variant to see its indicative product price. Shipping and printing charges are confirmed separately.</p></div>
     <div class="order-field"><label for="order-nameprint">Name to print (optional)</label><input id="order-nameprint" name="nameprint" maxlength="50" placeholder="Enter exact name"></div>
     <div class="order-field"><label for="order-placement">Print placement</label><select id="order-placement" name="placement"><option>Front</option><option>Back</option><option>Front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
     <div class="order-field full"><label for="order-text">Text / quote to print</label><textarea id="order-text" name="printtext" rows="2" maxlength="250" placeholder="Type exact wording and spelling"></textarea></div>
@@ -288,4 +290,37 @@ document.addEventListener("DOMContentLoaded", async function(){
 <div class="pod-order-note"><strong>How it works</strong><span>1. Choose a product</span><span>2. Share your design idea</span><span>3. Confirm product, delivery and final price</span><p>Place an order request using the manual checkout above. Final price, shipping and availability are confirmed by WhatsApp before payment.</p></div>
 </section>
 <section class="pod-bottom"><p class="pod-kicker">YOUR IDEA, OUR NEXT PROJECT</p><h2>Ready to make it yours?</h2><p>Message us with the product, design idea and delivery city. We'll check the available options before confirming.</p><a class="pod-button" href="https://wa.me/918416821869?text=Hello%20PrimeConnect%20Studio%2C%20I%20want%20to%20discuss%20a%20custom%20print%20order." target="_blank" rel="noopener">Chat on WhatsApp ↗</a></section>
-</main><footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><p>Custom print ideas by PrimeConnect Studio. Photography: Unsplash contributors.</p><small>© 2026 PrimeConnect Services. Product availability and pricing are confirmed individually.</small></footer></body></html>
+</main><footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><p>Custom print ideas by PrimeConnect Studio. Photography: Unsplash contributors.</p><small>© 2026 PrimeConnect Services. Product availability and pricing are confirmed individually.</small></footer>
+<script id="PC_QTY_PRICE_V1">
+document.addEventListener("DOMContentLoaded",function(){
+ var product=document.getElementById("order-product"), variant=document.getElementById("order-size");
+ var qty=document.getElementById("order-quantity"), lines=document.getElementById("pc-price-lines");
+ var form=document.getElementById("custom-order-form");
+ if(!product||!variant||!qty||!lines||!form)return;
+ function money(n){return "₹"+Number(n).toFixed(2);}
+ function refresh(){
+   var opt=variant.options[variant.selectedIndex], q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
+   qty.value=q;
+   if(product.value==="Male V Neck T-Shirt" && opt && opt.dataset && opt.dataset.basePrice){
+     var base=Number(opt.dataset.basePrice), tax=Number(opt.dataset.taxRate||5), taxed=base*(1+tax/100);
+     var indicative=taxed+225;
+     lines.innerHTML="<div>Qikink base price + listed tax: <strong>"+money(taxed)+"</strong></div><div>Target margin allowance: <strong>₹225.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Estimate only. Printing, shipping, COD/payment fees and final serviceability are not included. PrimeConnect will confirm the final amount before payment.</small>";
+   }else{
+     lines.textContent="Price is not yet verified for this product/variant. PrimeConnect will confirm the final amount before payment.";
+   }
+ }
+ product.addEventListener("change",refresh);variant.addEventListener("change",refresh);qty.addEventListener("input",refresh);
+ form.addEventListener("submit",function(){
+   var notes=form.querySelector('[name="notes"]'), opt=variant.options[variant.selectedIndex];
+   var q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
+   var extra="Quantity: "+q+".";
+   if(product.value==="Male V Neck T-Shirt"&&opt&&opt.dataset.basePrice){
+     var est=(Number(opt.dataset.basePrice)*(1+Number(opt.dataset.taxRate||5)/100)+225)*q;
+     extra+=" Indicative product subtotal (excludes printing/shipping/fees): ₹"+est.toFixed(2)+".";
+   }
+   if(notes)notes.value=(notes.value?notes.value+" | ":"")+extra;
+ });
+ refresh();
+});
+</script>
+</body></html>
