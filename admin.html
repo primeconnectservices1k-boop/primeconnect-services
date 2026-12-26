@@ -22,7 +22,8 @@
 (function(){
  const API="https://cool-tree-83c5.primeconnectservices1k.workers.dev";
  const keyInput=document.getElementById("admin-key"),status=document.getElementById("admin-status"),orders=document.getElementById("orders");
- let adminKey="";\n let currentOrders=[];
+ let adminKey="";
+ let currentOrders=[];
  const orderStates=["Pending","Confirmed","Processing","Shipped","Completed","Cancelled"];
  const paymentStates=["Pending","Paid","Failed","Refunded"];
  const deliveryStates=["Pending","Processing","Shipped","Out for Delivery","Delivered","Cancelled"];
