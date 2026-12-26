@@ -337,6 +337,7 @@ document.addEventListener("DOMContentLoaded",function(){
    }
  }
  product.addEventListener("change",refresh);variant.addEventListener("change",refresh);qty.addEventListener("input",refresh);
+ form.addEventListener("reset",function(){setTimeout(refresh,0);});
  form.addEventListener("submit",function(){
    var notes=form.querySelector('[name="notes"]'), opt=variant.options[variant.selectedIndex];
    var q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
