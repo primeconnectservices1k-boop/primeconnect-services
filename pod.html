@@ -329,7 +329,7 @@ document.addEventListener("DOMContentLoaded",function(){
    var extra="Quantity: "+q+".";
    if(product.value==="Male V Neck T-Shirt"&&opt&&opt.dataset.basePrice){
      var est=(Number(opt.dataset.basePrice)+175)*q;
-     extra+=" Indicative product subtotal (excludes printing/shipping/fees): ₹"+est.toFixed(2)+".";
+     extra+=" Indicative customer price estimate (includes ₹175 allowance for printing, delivery and other order costs): ₹"+est.toFixed(2)+". Final amount is confirmed before payment.";
    }
    if(notes)notes.value=(notes.value?notes.value+" | ":"")+extra;
  });
