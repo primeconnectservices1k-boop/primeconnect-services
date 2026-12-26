@@ -147,6 +147,8 @@ document.addEventListener("DOMContentLoaded",function(){
    }else{s.textContent="Copy this UPI ID manually: 735559qa@axl";}
  });
  var fileInput=document.getElementById("order-file"), previewImg=document.getElementById("order-preview-image"), placeholder=document.getElementById("order-preview-placeholder");
+ var previewObjectUrl="";
+ form.addEventListener("reset",function(){setTimeout(function(){product.dispatchEvent(new Event("change"));},0);});
  var variants={
   "Custom T-shirt 1 (BK)":[["XS","XS|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hua"],["S","S|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hub"],["M","M|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuU"],["L","L|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuV"],["XL","XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kc"],["XXL","XXL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kd"],["3XL","3XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Ke"]],
   "Custom White T-shirt":[["XS","XS|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KV"],["S","S|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kf"],["M","M|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KY"],["L","L|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KZ"],["XL","XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Ka"],["XXL","XXL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kb"],["3XL","3XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KU"]]
@@ -172,8 +174,9 @@ document.addEventListener("DOMContentLoaded",function(){
  product.addEventListener("change",updateVariants);
  form.addEventListener("input",updatePreview);form.addEventListener("change",updatePreview);
  fileInput.addEventListener("change",function(){
-  var f=fileInput.files[0];if(!f){previewImg.style.display="none";placeholder.style.display="block";return;}
-  if(f.type.indexOf("image/")===0){previewImg.src=URL.createObjectURL(f);previewImg.style.display="block";placeholder.style.display="none";}
+  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl="";}
+  var f=fileInput.files[0];if(!f){previewImg.style.display="none";placeholder.textContent="Add a name, text or image to preview it on the T-shirt.";placeholder.style.display="block";return;}
+  if(f.type.indexOf("image/")===0){previewObjectUrl=URL.createObjectURL(f);previewImg.src=previewObjectUrl;previewImg.style.display="block";placeholder.style.display="none";}
   else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name;placeholder.style.display="block";}
  });
  document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Choose verified T-shirt";a.href="#custom-order";a.addEventListener("click",function(){product.value="Male V Neck T-Shirt";product.dispatchEvent(new Event("change"));updatePreview();});});
@@ -242,6 +245,7 @@ document.addEventListener("DOMContentLoaded",function(){
     status.textContent="Thank you! Your order request #"+result.orderId+" has been received. PrimeConnect will contact you to confirm price, design, delivery and payment.";
     status.style.color="#087044";
     form.reset();
+    if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl="";}
     previewImg.removeAttribute("src");
     previewImg.style.display="none";
     placeholder.textContent="Add a name, text or image to preview it on the T-shirt.";
