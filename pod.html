@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded",function(){
   var button=form.querySelector(".order-submit");
   var status=document.getElementById("order-submit-status");
   var selectedOption=size.options[size.selectedIndex];
-  var verifiedUnitPrice=(d.get("product")==="Male V Neck T-Shirt" && selectedOption && selectedOption.dataset.basePrice) ? Number(selectedOption.dataset.basePrice)+175 : 0;
+  var verifiedUnitPrice=(d.get("product")==="Male V Neck T-Shirt" && selectedOption && selectedOption.dataset.basePrice) ? Number(selectedOption.dataset.basePrice)*(1+Number(selectedOption.dataset.taxRate||0)/100)+175 : 0;
   if(!Number.isFinite(verifiedUnitPrice) || verifiedUnitPrice<=0){
     status.textContent="Is product/variant ka verified price abhi available nahi hai. Isliye galat ₹0 order save nahi hoga. Kripya abhi Male V Neck T-Shirt ka verified variant select karein; baaki products ki price confirm hone par order option khulega.";
     status.style.color="#a12b2b";
@@ -287,7 +287,7 @@ document.addEventListener("DOMContentLoaded", async function(){
 </style>
 <section class="pod-intro" id="collections"><p class="pod-kicker">THE CUSTOM COLLECTION</p><h2>Little things. Big personality.</h2><p>Discover more ways to personalise your everyday. Choose an idea, share your design and ask us to confirm availability, print options and pricing.</p>
 <div class="pod-grid">
-<article class="pod-card"><div class="product-stage stage-tee"><img class="product-photo" src="https://images.unsplash.com/photo-1620799139507-2a76f79a2f4d?auto=format&fit=crop&w=1000&q=85" alt="Folded white cotton T-shirt product photograph" loading="lazy"><label>01 / WEAR IT</label></div><div class="pod-card-info"><div><h3>Custom T-shirts</h3><p>Everyday fits with your design, quote or artwork.</p><p class="pc-product-price">₹260–₹310 <small>Provisional starting range*</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20T-shirt." target="_blank" rel="noopener">Enquire ↗</a></div></article>
+<article class="pod-card"><div class="product-stage stage-tee"><img class="product-photo" src="https://images.unsplash.com/photo-1620799139507-2a76f79a2f4d?auto=format&fit=crop&w=1000&q=85" alt="Folded white cotton T-shirt product photograph" loading="lazy"><label>01 / WEAR IT</label></div><div class="pod-card-info"><div><h3>Custom T-shirts</h3><p>Everyday fits with your design, quote or artwork.</p><p class="pc-product-price">₹375–₹396 <small>Indicative range incl. 5% source tax + ₹175 allowance*</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20T-shirt." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 <article class="pod-card"><div class="product-stage stage-mug"><img class="product-photo" src="https://images.unsplash.com/photo-1611502692278-8790788af174?auto=format&fit=crop&w=1000&q=85" alt="White ceramic mug product photograph" loading="lazy"><label>02 / SIP IT</label></div><div class="pod-card-info"><div><h3>Printed Mugs</h3><p>A favourite photo, name or message for your cup.</p><p class="pc-product-price">Price on request <small>Qikink price not in supplied sheet</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20printed%20mug." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 <article class="pod-card"><div class="product-stage stage-case"><img class="product-photo" src="https://images.unsplash.com/photo-1771142061210-95e97225641e?auto=format&fit=crop&w=1000&q=85" alt="Clear smartphone case product photograph" loading="lazy"><label>03 / CARRY IT</label></div><div class="pod-card-info"><div><h3>Phone Covers</h3><p>Personalised looks for your everyday device.</p><p class="pc-product-price">₹352–₹402 <small>Hard Clear Case · provisional*</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20phone%20cover." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 <article class="pod-card"><div class="product-stage stage-hoodie"><img class="product-photo" src="https://images.unsplash.com/photo-1521803751845-f36d43bb1f76?auto=format&fit=crop&w=1000&q=85" alt="Hoodie streetwear product photograph" loading="lazy"><label>04 / LAYER UP</label></div><div class="pod-card-info"><div><h3>Custom Hoodies</h3><p>Personalised comfort for your style and crew.</p><p class="pc-product-price">₹630–₹680 <small>TriLayer Hoodie · provisional*</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20hoodie." target="_blank" rel="noopener">Enquire ↗</a></div></article>
@@ -316,8 +316,8 @@ document.addEventListener("DOMContentLoaded",function(){
    qty.value=q;
    if(product.value==="Male V Neck T-Shirt" && opt && opt.dataset && opt.dataset.basePrice){
      var base=Number(opt.dataset.basePrice);
-     var indicative=base+175;
-     lines.innerHTML="<div>Qikink base price: <strong>"+money(base)+"</strong></div><div>Added allowance for print/delivery: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate. The ₹150–₹200 added amount is the allowance for printing, delivery and other order costs; your remaining profit is whatever is left after those costs. Final amount and serviceability are confirmed before payment.</small>";
+     var tax=Number(opt.dataset.taxRate||0);\n     var indicative=base*(1+tax/100)+175;
+     lines.innerHTML="<div>Qikink base price: <strong>"+money(base)+"</strong></div><div>Source tax ("+tax+"%): <strong>"+money(base*tax/100)+"</strong></div><div>Added allowance for print/delivery: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate. The ₹150–₹200 added amount is the allowance for printing, delivery and other order costs; your remaining profit is whatever is left after those costs. Final amount and serviceability are confirmed before payment.</small>";
    }else{
      lines.textContent="Price is not yet verified for this product/variant. PrimeConnect will confirm the final amount before payment.";
    }
@@ -328,7 +328,7 @@ document.addEventListener("DOMContentLoaded",function(){
    var q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
    var extra="Quantity: "+q+".";
    if(product.value==="Male V Neck T-Shirt"&&opt&&opt.dataset.basePrice){
-     var est=(Number(opt.dataset.basePrice)+175)*q;
+     var base=Number(opt.dataset.basePrice), tax=Number(opt.dataset.taxRate||0);\n     var est=(base*(1+tax/100)+175)*q;
      extra+=" Indicative customer price estimate (includes ₹175 allowance for printing, delivery and other order costs): ₹"+est.toFixed(2)+". Final amount is confirmed before payment.";
    }
    if(notes)notes.value=(notes.value?notes.value+" | ":"")+extra;
