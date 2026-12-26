@@ -212,7 +212,7 @@ document.addEventListener("DOMContentLoaded",function(){
     design_file:selectedFile?selectedFile.name:"",
     payment_method:d.get("payment"),
     quantity:Math.max(1,Math.min(20,parseInt(d.get("quantity")||"1",10))),
-    unit_price:(d.get("product")==="Male V Neck T-Shirt" && size.options[size.selectedIndex] && size.options[size.selectedIndex].dataset.basePrice) ? (Number(size.options[size.selectedIndex].dataset.basePrice)*(1+Number(size.options[size.selectedIndex].dataset.taxRate||5)/100)+175) : 0,
+    unit_price:(d.get("product")==="Male V Neck T-Shirt" && size.options[size.selectedIndex] && size.options[size.selectedIndex].dataset.basePrice) ? (Number(size.options[size.selectedIndex].dataset.basePrice)+175) : 0,
     instructions:d.get("notes")
   };
   try{
@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", async function(){
       option.dataset.taxRate=String(v.taxRate);
       size.appendChild(option);
     });
-    hint.textContent="36 verified Qikink SKU options. Base price and 5% tax are from the supplied SKU sheet; shipping and print charges are confirmed separately.";
+    hint.textContent="36 verified Qikink SKU options. Qikink base price plus ₹175 allowance; printing and delivery costs come from this allowance.";
     var preview=document.getElementById("order-preview-copy");
     if(preview)preview.innerHTML="<strong>Product:</strong> Male V Neck T-Shirt<br><strong>Choose:</strong> colour and size";
   });
@@ -308,9 +308,9 @@ document.addEventListener("DOMContentLoaded",function(){
    var opt=variant.options[variant.selectedIndex], q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
    qty.value=q;
    if(product.value==="Male V Neck T-Shirt" && opt && opt.dataset && opt.dataset.basePrice){
-     var base=Number(opt.dataset.basePrice), tax=Number(opt.dataset.taxRate||5), taxed=base*(1+tax/100);
-     var indicative=taxed+175;
-     lines.innerHTML="<div>Qikink base price + listed tax: <strong>"+money(taxed)+"</strong></div><div>Margin added before print/delivery costs: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate. The ₹150–₹200 added amount is the allowance for printing, delivery and other order costs; your remaining profit is whatever is left after those costs. Final amount and serviceability are confirmed before payment.</small>";
+     var base=Number(opt.dataset.basePrice);
+     var indicative=base+175;
+     lines.innerHTML="<div>Qikink base price: <strong>"+money(base)+"</strong></div><div>Added allowance for print/delivery: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate. The ₹150–₹200 added amount is the allowance for printing, delivery and other order costs; your remaining profit is whatever is left after those costs. Final amount and serviceability are confirmed before payment.</small>";
    }else{
      lines.textContent="Price is not yet verified for this product/variant. PrimeConnect will confirm the final amount before payment.";
    }
@@ -321,7 +321,7 @@ document.addEventListener("DOMContentLoaded",function(){
    var q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
    var extra="Quantity: "+q+".";
    if(product.value==="Male V Neck T-Shirt"&&opt&&opt.dataset.basePrice){
-     var est=(Number(opt.dataset.basePrice)*(1+Number(opt.dataset.taxRate||5)/100)+175)*q;
+     var est=(Number(opt.dataset.basePrice)+175)*q;
      extra+=" Indicative product subtotal (excludes printing/shipping/fees): ₹"+est.toFixed(2)+".";
    }
    if(notes)notes.value=(notes.value?notes.value+" | ":"")+extra;
