@@ -242,6 +242,10 @@ document.addEventListener("DOMContentLoaded",function(){
     status.textContent="Thank you! Your order request #"+result.orderId+" has been received. PrimeConnect will contact you to confirm price, design, delivery and payment.";
     status.style.color="#087044";
     form.reset();
+    previewImg.removeAttribute("src");
+    previewImg.style.display="none";
+    placeholder.textContent="Add a name, text or image to preview it on the T-shirt.";
+    placeholder.style.display="block";
     updateVariants();
     updatePaymentPanels();
     if(selectedFile)status.textContent+=" Your design file was not uploaded; please share it separately when PrimeConnect contacts you.";
