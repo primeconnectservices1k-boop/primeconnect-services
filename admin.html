@@ -16,13 +16,13 @@
  <div class="row"><div class="field"><label for="admin-key">Admin API key</label><input id="admin-key" type="password" autocomplete="off" placeholder="Enter your Cloudflare ADMIN_API_KEY"></div><button class="btn" id="load-orders">Load orders</button><button class="btn secondary" id="clear-key">Clear key</button></div>
  <p class="status" id="admin-status" role="status" aria-live="polite">Enter the Admin API key you configured in Cloudflare Worker. Do not share it with customers or anyone else.</p>
 </section>
-<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><button class="btn secondary" id="refresh-orders">Refresh</button></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
+<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><div class="row"><button class="btn secondary" id="refresh-orders">Refresh</button><button class="btn secondary" id="export-orders" disabled>Export CSV</button></div></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
 </main>
 <script>
 (function(){
  const API="https://cool-tree-83c5.primeconnectservices1k.workers.dev";
  const keyInput=document.getElementById("admin-key"),status=document.getElementById("admin-status"),orders=document.getElementById("orders");
- let adminKey="";
+ let adminKey="";\n let currentOrders=[];
  const orderStates=["Pending","Confirmed","Processing","Shipped","Completed","Cancelled"];
  const paymentStates=["Pending","Paid","Failed","Refunded"];
  const deliveryStates=["Pending","Processing","Shipped","Out for Delivery","Delivered","Cancelled"];
@@ -63,9 +63,18 @@
   try{const data=await api("/admin/orders");const list=Array.isArray(data.orders)?data.orders:(data.data&&Array.isArray(data.data.orders)?data.data.orders:(Array.isArray(data.data)?data.data:(Array.isArray(data)?data:[])));render(list);say("Loaded "+list.length+" order(s).","success");}
   catch(e){orders.replaceChildren(el("div","empty","Orders could not be loaded. Check the key and Worker connection."));say("Could not load orders: "+e.message,"error");}
  }
+ function exportCsv(){
+  if(!currentOrders.length)return;
+  const keys=Array.from(new Set(currentOrders.flatMap(o=>Object.keys(o))));
+  const quote=v=>{const s=v===null||v===undefined?"":(typeof v==="object"?JSON.stringify(v):String(v));return '"'+s.replace(/"/g,'""')+'"';};
+  const csv=[keys.map(quote).join(","),...currentOrders.map(o=>keys.map(k=>quote(o[k])).join(","))].join("\\r\\n");
+  const blob=new Blob(["\\ufeff",csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primeconnect-orders-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ }
+ document.getElementById("export-orders").addEventListener("click",exportCsv);
  document.getElementById("load-orders").addEventListener("click",()=>{adminKey=keyInput.value.trim();load()});
  document.getElementById("refresh-orders").addEventListener("click",load);
- document.getElementById("clear-key").addEventListener("click",()=>{adminKey="";keyInput.value="";orders.replaceChildren(el("div","empty","Admin key cleared. Enter it again to load orders."));say("Admin key cleared from this page.");});
+ document.getElementById("clear-key").addEventListener("click",()=>{adminKey="";currentOrders=[];document.getElementById("export-orders").disabled=true;keyInput.value="";orders.replaceChildren(el("div","empty","Admin key cleared. Enter it again to load orders."));say("Admin key cleared from this page.");});
 })();
 </script>
 </body></html>
