@@ -1,5 +1,7 @@
 # PrimeConnect Qikink API bridge (Sandbox starter)
 
+> **Important project status (26 Dec 2026):** This file and `qikink-worker.js` are an older Sandbox starter example, not the source of the currently deployed Worker. The active Worker is `cool-tree-83c5` at `https://cool-tree-83c5.primeconnectservices1k.workers.dev/` and has a separate deployed version with the order API and D1 database binding. **Do not copy this starter over the active Worker or redeploy it**, because doing so would replace the active order endpoints. The active Worker source must be maintained from its Cloudflare dashboard unless it is separately exported and synchronized to this repository.
+
 This repository is a GitHub Pages static site. Qikink credentials must **not** be placed in HTML, JavaScript served by GitHub Pages, or committed to GitHub.
 
 ## Hosting choice
