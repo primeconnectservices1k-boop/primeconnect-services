@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrimeConnect | Order Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#075b70">
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#153448;background:#f2f7f8}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(110deg,#062f49,#087f87);color:#fff;padding:25px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 6px;font-size:25px}.top p{margin:0;color:#d6e9eb;font-size:14px}.wrap{max-width:1100px;margin:26px auto;padding:0 18px}.panel{background:#fff;border:1px solid #dce8eb;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 8px 26px #143b4b0a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:220px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input{width:100%;padding:12px;border:1px solid #c8d9de;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#087f87;color:white;padding:12px 17px;font-weight:750;cursor:pointer}.btn.secondary{background:#e8f1f3;color:#075b70}.btn:disabled{opacity:.55;cursor:wait}.status{font-size:13px;color:#536b76;margin:12px 0 0;line-height:1.5}.error{color:#a12b2b}.success{color:#087044}.order{border:1px solid #e0e9eb;border-radius:13px;padding:16px;margin:13px 0}.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order h3{margin:0 0 8px;font-size:17px}.meta{font-size:13px;line-height:1.7;color:#526a74;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.grid label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.grid select{width:100%;padding:10px;border:1px solid #cad9de;border-radius:8px;background:white;font:inherit}.save{margin-top:10px}.empty{padding:28px;text-align:center;color:#667d85;background:#f7fafb;border-radius:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{margin:16px auto}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>PrimeConnect Order Admin</h1><p>Private order management · API key is entered by you and kept only in this page's memory.</p></header>
+<main class="wrap">
+<section class="panel">
+ <div class="row"><div class="field"><label for="admin-key">Admin API key</label><input id="admin-key" type="password" autocomplete="off" placeholder="Enter your Cloudflare ADMIN_API_KEY"></div><button class="btn" id="load-orders">Load orders</button><button class="btn secondary" id="clear-key">Clear key</button></div>
+ <p class="status" id="admin-status" role="status" aria-live="polite">Enter the Admin API key you configured in Cloudflare Worker. Do not share it with customers or anyone else.</p>
+</section>
+<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><button class="btn secondary" id="refresh-orders">Refresh</button></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
+</main>
+<script>
+(function(){
+ const API="https://cool-tree-83c5.primeconnectservices1k.workers.dev";
+ const keyInput=document.getElementById("admin-key"),status=document.getElementById("admin-status"),orders=document.getElementById("orders");
+ let adminKey="";
+ const orderStates=["Pending","Confirmed","Processing","Shipped","Completed","Cancelled"];
+ const paymentStates=["Pending","Paid","Failed","Refunded"];
+ const deliveryStates=["Pending","Processing","Shipped","Out for Delivery","Delivered","Cancelled"];
+ function say(message,kind){status.textContent=message;status.className="status "+(kind||"");}
+ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+ async function api(path,options){const response=await fetch(API+path,Object.assign({headers:{"X-Admin-Key":adminKey,"Content-Type":"application/json"}},options||{}));const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false)throw new Error(data.error||("Request failed ("+response.status+")"));return data;}
+ function addSelect(container,label,values,current,field,id){const box=el("div");const l=el("label","",label);const s=el("select");values.forEach(v=>{const o=el("option","",v);o.value=v;if(v===current)o.selected=true;s.appendChild(o)});box.append(l,s);container.appendChild(box);return {value:()=>s.value,field,id};}
+ function render(list){
+  orders.replaceChildren();
+  if(!Array.isArray(list)||!list.length){orders.appendChild(el("div","empty","No orders were returned."));return;}
+  list.forEach(o=>{
+   const card=el("article","order"),head=el("div","order-head"),title=el("h3","", "Order #"+(o.id??o.order_id??"—")),date=el("span","meta",o.created_at||"");head.append(title,date);card.appendChild(head);
+   const details=el("div","meta");
+   details.textContent="Customer: "+(o.customer_name||o.customer||"—")+" · Mobile: "+(o.mobile||"—")+"\nProduct: "+(o.product||"—")+" · Variant: "+(o.variant||"—")+"\nQty: "+(o.quantity??1)+" · Total: "+(o.total_price??"To confirm")+"\nAddress: "+[o.address,o.city,o.state,o.pincode].filter(Boolean).join(", ")+"\nPayment method: "+(o.payment_method||"—")+" · Notes: "+(o.instructions||"—");
+   details.style.whiteSpace="pre-line";card.appendChild(details);
+   const controls=el("div","grid");
+   const statusSel=addSelect(controls,"Order status",orderStates,o.status||"Pending","status",o.id);
+   const paymentSel=addSelect(controls,"Payment status",paymentStates,o.payment_status||"Pending","payment_status",o.id);
+   const deliverySel=addSelect(controls,"Delivery status",deliveryStates,o.delivery_status||"Pending","delivery_status",o.id);
+   card.appendChild(controls);
+   const save=el("button","btn save","Save status updates");save.type="button";
+   save.addEventListener("click",async()=>{
+    save.disabled=true;save.textContent="Saving…";
+    try{
+     for(const item of [statusSel,paymentSel,deliverySel]){
+      const body={};body[item.field]=item.value();
+      await api("/admin/orders/"+encodeURIComponent(item.id),{method:"PATCH",body:JSON.stringify(body)});
+     }
+     say("Order #"+(o.id??o.order_id)+" updated successfully.","success");await load();
+    }catch(e){say("Update failed: "+e.message,"error");save.disabled=false;save.textContent="Save status updates";}
+   });
+   card.appendChild(save);orders.appendChild(card);
+  });
+ }
+ async function load(){
+  if(!adminKey){say("Please enter your Admin API key first.","error");return;}
+  say("Loading orders…");orders.replaceChildren(el("div","empty","Connecting securely to the order service…"));
+  try{const data=await api("/admin/orders");const list=Array.isArray(data.orders)?data.orders:(Array.isArray(data.data)?data.data:(Array.isArray(data)?data:[]));render(list);say("Loaded "+list.length+" order(s).","success");}
+  catch(e){orders.replaceChildren(el("div","empty","Orders could not be loaded. Check the key and Worker connection."));say("Could not load orders: "+e.message,"error");}
+ }
+ document.getElementById("load-orders").addEventListener("click",()=>{adminKey=keyInput.value.trim();load()});
+ document.getElementById("refresh-orders").addEventListener("click",load);
+ document.getElementById("clear-key").addEventListener("click",()=>{adminKey="";keyInput.value="";orders.replaceChildren(el("div","empty","Admin key cleared. Enter it again to load orders."));say("Admin key cleared from this page.");});
+})();
+</script>
+</body></html>
