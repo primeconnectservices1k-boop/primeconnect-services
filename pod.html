@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div class="order-steps"><span class="order-step active">1 · Product & size</span><span class="order-step">2 · Your design</span><span class="order-step">3 · Preview</span><span class="order-step">4 · Order request</span></div>
   <form id="custom-order-form">
    <div class="order-grid">
-    <div class="order-field"><label for="order-product">Choose product</label><select id="order-product" name="product" required><option value="">Select a product</option><option>Custom T-shirt 1 (BK)</option><option>Custom White T-shirt</option><option>Printed Mug</option><option>Mobile Cover</option><option>Custom Hoodie</option><option>Tote Bag</option><option>Custom Cap</option><option>Cushion Cover</option><option>Printed Bottle</option><option>Notebook / Journal</option><option>Poster / Wall Art</option><option>Bedsheet / Home Linen</option><option>Other custom product</option></select></div>
+    <div class="order-field"><label for="order-product">Choose product</label><select id="order-product" name="product" required><option value="">Select a product</option><option>Custom T-shirt 1 (BK)</option><option>Male V Neck T-Shirt</option><option>Custom White T-shirt</option><option>Printed Mug</option><option>Mobile Cover</option><option>Custom Hoodie</option><option>Tote Bag</option><option>Custom Cap</option><option>Cushion Cover</option><option>Printed Bottle</option><option>Notebook / Journal</option><option>Poster / Wall Art</option><option>Bedsheet / Home Linen</option><option>Other custom product</option></select></div>
     <div class="order-field"><label for="order-size">Size / variant</label><select id="order-size" name="size" required><option value="">Choose product first</option></select><p class="order-hint" id="variant-hint">Available size or variant options will appear here.</p></div>
     <div class="order-field"><label for="order-nameprint">Name to print (optional)</label><input id="order-nameprint" name="nameprint" maxlength="50" placeholder="Enter exact name"></div>
     <div class="order-field"><label for="order-placement">Print placement</label><select id="order-placement" name="placement"><option>Front</option><option>Back</option><option>Front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
@@ -233,6 +233,40 @@ document.addEventListener("DOMContentLoaded",function(){
     button.textContent="Place Your Order Request";
   }
  });
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async function(){
+  var product=document.getElementById("order-product");
+  var size=document.getElementById("order-size");
+  var hint=document.getElementById("variant-hint");
+  if(!product||!size)return;
+  var catalog;
+  try{
+    var response=await fetch("qikink-catalog.json");
+    if(!response.ok)throw new Error("catalog unavailable");
+    catalog=await response.json();
+  }catch(e){hint.textContent="Verified Qikink variants could not be loaded. Please refresh and try again.";return;}
+  var item=(catalog.products||[]).find(function(p){return p.name==="Male V Neck T-Shirt";});
+  if(!item)return;
+  product.addEventListener("change",function(){
+    if(product.value!=="Male V Neck T-Shirt")return;
+    size.innerHTML="";
+    var first=document.createElement("option");first.value="";first.textContent="Select colour and size";size.appendChild(first);
+    item.variants.forEach(function(v){
+      var option=document.createElement("option");
+      option.value=v.size+"|"+v.sku;
+      option.textContent=v.color+" - "+v.size;
+      option.dataset.basePrice=String(v.basePrice);
+      option.dataset.taxRate=String(v.taxRate);
+      size.appendChild(option);
+    });
+    hint.textContent="36 verified Qikink SKU options. Base price and 5% tax are from the supplied SKU sheet; shipping and print charges are confirmed separately.";
+    var preview=document.getElementById("order-preview-copy");
+    if(preview)preview.innerHTML="<strong>Product:</strong> Male V Neck T-Shirt<br><strong>Choose:</strong> colour and size";
+  });
 });
 </script>
 
