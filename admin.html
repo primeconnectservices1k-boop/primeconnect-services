@@ -60,7 +60,7 @@
  async function load(){
   if(!adminKey){say("Please enter your Admin API key first.","error");return;}
   say("Loading orders…");orders.replaceChildren(el("div","empty","Connecting securely to the order service…"));
-  try{const data=await api("/admin/orders");const list=Array.isArray(data.orders)?data.orders:(Array.isArray(data.data)?data.data:(Array.isArray(data)?data:[]));render(list);say("Loaded "+list.length+" order(s).","success");}
+  try{const data=await api("/admin/orders");const list=Array.isArray(data.orders)?data.orders:(data.data&&Array.isArray(data.data.orders)?data.data.orders:(Array.isArray(data.data)?data.data:(Array.isArray(data)?data:[])));render(list);say("Loaded "+list.length+" order(s).","success");}
   catch(e){orders.replaceChildren(el("div","empty","Orders could not be loaded. Check the key and Worker connection."));say("Could not load orders: "+e.message,"error");}
  }
  document.getElementById("load-orders").addEventListener("click",()=>{adminKey=keyInput.value.trim();load()});
