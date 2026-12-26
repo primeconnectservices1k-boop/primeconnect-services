@@ -152,9 +152,9 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="order-field full"><label for="order-notes">Additional instructions (optional)</label><textarea id="order-notes" name="notes" rows="2" placeholder="Colour preference, device model for cover, or any other detail"></textarea></div>
    </div>
    <div class="order-preview" aria-live="polite"><h3>Your design preview</h3><div class="preview-layout"><div class="preview-copy" id="order-preview-copy">Your selected product, size and custom text will appear here as you fill the form.</div><div class="preview-image-wrap"><img id="order-preview-image" alt="Your uploaded design preview"><span class="preview-placeholder" id="order-preview-placeholder">Your uploaded image preview will appear here.</span></div></div></div>
-   <button class="order-submit" type="submit">Place Your Order Request on WhatsApp</button>
+   <button class="order-submit" type="submit">Place Your Order Request</button><p id="order-submit-status" class="order-note" role="status" aria-live="polite"></p>
   </form>
-  <p class="order-note">This sends an order request to PrimeConnect on WhatsApp; it does not automatically charge you or place an order with Qikink. We will confirm print feasibility, final price, shipping and payment/COD availability first. Your selected file does not attach automatically—please attach it in the WhatsApp chat after it opens. Never share your UPI PIN or OTP.</p>
+  <p class="order-note">Your order request will be saved to PrimeConnect’s order system. This does not automatically charge you or place an order with Qikink. We will confirm print feasibility, final price, shipping and payment/COD availability first. The selected design file name is recorded, but the file itself is not uploaded yet. Never share your UPI PIN or OTP.</p>
  </div>
 </section>
 <script>
@@ -195,12 +195,51 @@ document.addEventListener("DOMContentLoaded",function(){
   var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
   if(heading){a.href="#custom-order";a.textContent="Custom Print";a.addEventListener("click",function(){var name=heading.textContent.trim();var match=Array.from(product.options).find(function(o){return o.text.toLowerCase().indexOf(name.toLowerCase().replace("custom ",""))>=0;});product.value=match?match.value:"Other custom product";updateVariants();});}
  });
- form.addEventListener("submit",function(e){
-  e.preventDefault();if(!form.reportValidity())return;
-  var d=new FormData(form), chosen=(d.get("size")||"").split("|"), f=fileInput.files[0];
-  var lines=["Hello PrimeConnect Services, I want to place a custom print order request.","Product: "+d.get("product"),"Size / variant: "+(chosen[0]||"Not specified"),"Store SKU: "+(chosen[1]||"Not applicable"),"Name to print: "+(d.get("nameprint")||"Not specified"),"Text / quote: "+(d.get("printtext")||"Not specified"),"Print placement: "+d.get("placement"),"Design file: "+(f?f.name:"Not selected"),"Customer: "+d.get("customer"),"Mobile: "+d.get("mobile"),"Delivery address: "+d.get("address"),"City / District: "+d.get("city"),"State: "+d.get("state"),"PIN code: "+d.get("pin"),"Preferred payment: "+d.get("payment"),"Additional instructions: "+(d.get("notes")||"None"),"Please confirm print feasibility, total price, shipping, payment/COD availability and order acceptance before I pay."];
-  window.open("https://wa.me/918416821869?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
-  if(f)alert("WhatsApp chat open hone ke baad attachment icon se "+f.name+" file bhej dein. File automatic attach nahi hoti.");
+ form.addEventListener("submit",async function(e){
+  e.preventDefault();
+  if(!form.reportValidity())return;
+  var d=new FormData(form), chosen=(d.get("size")||"").split("|"), selectedFile=fileInput.files[0];
+  var button=form.querySelector(".order-submit");
+  var status=document.getElementById("order-submit-status");
+  button.disabled=true;
+  button.textContent="Submitting order request...";
+  status.textContent="Please wait. Your order request is being saved securely.";
+  var payload={
+    customer_name:d.get("customer"),
+    mobile:d.get("mobile"),
+    address:d.get("address"),
+    city:d.get("city"),
+    state:d.get("state"),
+    pincode:d.get("pin"),
+    product:d.get("product"),
+    variant:(chosen[0]||"")+(chosen[1]?" | Store SKU: "+chosen[1]:""),
+    custom_name:d.get("nameprint"),
+    custom_text:d.get("printtext"),
+    print_placement:d.get("placement"),
+    design_file:selectedFile?selectedFile.name:"",
+    payment_method:d.get("payment"),
+    instructions:d.get("notes")
+  };
+  try{
+    var response=await fetch("https://cool-tree-83c5.primeconnectservices1k.workers.dev/api/orders",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    var result=await response.json().catch(function(){return {};});
+    if(!response.ok||!result.ok)throw new Error(result.error||"Order could not be saved.");
+    status.textContent="Thank you! Your order request #"+result.orderId+" has been received. PrimeConnect will contact you to confirm price, design, delivery and payment.";
+    status.style.color="#087044";
+    form.reset();
+    updateVariants();
+    if(selectedFile)status.textContent+=" Your design file was not uploaded; please share it separately when PrimeConnect contacts you.";
+  }catch(error){
+    status.textContent="Order was not saved: "+error.message+" Please try again or contact PrimeConnect on WhatsApp.";
+    status.style.color="#a12b2b";
+  }finally{
+    button.disabled=false;
+    button.textContent="Place Your Order Request";
+  }
  });
 });
 </script>
