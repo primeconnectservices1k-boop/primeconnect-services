@@ -105,7 +105,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="order-field"><label for="order-nameprint">Name to print (optional)</label><input id="order-nameprint" name="nameprint" maxlength="50" placeholder="Enter exact name"></div>
     <div class="order-field"><label for="order-placement">Print placement</label><select id="order-placement" name="placement"><option>Front</option><option>Back</option><option>Front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
     <div class="order-field full"><label for="order-text">Text / quote to print</label><textarea id="order-text" name="printtext" rows="2" maxlength="250" placeholder="Type exact wording and spelling"></textarea></div>
-    <div class="order-field full"><label for="order-file">Upload your design / photo (optional)</label><input id="order-file" name="designfile" type="file" accept="image/*,.pdf"><p class="order-hint">Image preview is shown below. If you select a PDF, attach it manually in WhatsApp after the chat opens.</p></div>
+    <div class="order-field full"><label for="order-file">Upload your design / photo (optional)</label><input id="order-file" name="designfile" type="file" accept="image/*,.pdf"><p class="order-hint">Image preview is shown below. The selected file name is saved with your request, but the file itself is not uploaded yet. Please wait for PrimeConnect to contact you for the artwork file.</p></div>
     <div class="order-field"><label for="order-customer">Your full name</label><input id="order-customer" name="customer" autocomplete="name" required></div>
     <div class="order-field"><label for="order-mobile">Mobile number</label><input id="order-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" required></div>
     <div class="order-field full"><label for="order-address">Full delivery address</label><textarea id="order-address" name="address" rows="2" autocomplete="street-address" required></textarea></div>
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded",function(){
     updatePaymentPanels();
     if(selectedFile)status.textContent+=" Your design file was not uploaded; please share it separately when PrimeConnect contacts you.";
   }catch(error){
-    status.textContent="Order was not saved: "+error.message+" Please try again or contact PrimeConnect on WhatsApp.";
+    status.textContent="Order was not saved: "+error.message+" Please check your internet connection and try again. No payment has been taken.";
     status.style.color="#a12b2b";
   }finally{
     button.disabled=false;
