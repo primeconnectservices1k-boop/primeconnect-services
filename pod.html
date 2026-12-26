@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="qikink-product-copy"><span class="qikink-tag">QIKINK PRODUCT · WHITE</span><h3>Custom White T-shirt</h3><p>White colour variant · Choose your size.</p><p class="pc-product-price">Price on request <small>Variant price confirmation pending</small></p>
         <label for="qikink-size-white">Select size</label><select id="qikink-size-white">
           <option value="XS|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KV">XS</option><option value="S|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kf">S</option><option value="M|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KY">M</option><option value="L|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KZ">L</option><option value="XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Ka">XL</option><option value="XXL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kb">XXL</option><option value="3XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KU">3XL</option>
-        </select><a class="pod-button qikink-order-link" data-product="Custom White T-shirt" data-select="qikink-size-white" href="https://wa.me/918416821869">Enquire on WhatsApp ↗</a>
+        </select><a class="pod-button qikink-order-link" data-product="Custom White T-shirt" data-select="qikink-size-white" href="#custom-order">Customise & Order</a>
       </div>
     </article>
   </div>
@@ -183,7 +183,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(f.type.indexOf("image/")===0){previewImg.src=URL.createObjectURL(f);previewImg.style.display="block";placeholder.style.display="none";}
   else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name;placeholder.style.display="block";}
  });
- document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Customise & Order";a.href="#custom-order";a.addEventListener("click",function(){var wanted=a.dataset.product||"Custom T-shirt 1 (BK)";product.value=(wanted.toLowerCase().indexOf("white")>=0)?"Custom White T-shirt":"Custom T-shirt 1 (BK)";updateVariants();var source=document.getElementById(a.dataset.select);if(source){var chosen=source.value.split("|")[0];var match=Array.from(size.options).find(function(o){return o.text===chosen;});if(match)size.value=match.value;}updatePreview();});});
+ document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Choose verified T-shirt";a.href="#custom-order";a.addEventListener("click",function(){product.value="Male V Neck T-Shirt";product.dispatchEvent(new Event("change"));updatePreview();});});
  document.querySelectorAll(".pod-card-info a").forEach(function(a){
   var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
   if(heading){a.href="#custom-order";a.textContent="Custom Print";a.addEventListener("click",function(){var name=heading.textContent.trim();var match=Array.from(product.options).find(function(o){return o.text.toLowerCase().indexOf(name.toLowerCase().replace("custom ",""))>=0;});product.value=match?match.value:"Other custom product";updateVariants();});}
@@ -316,7 +316,8 @@ document.addEventListener("DOMContentLoaded",function(){
    qty.value=q;
    if(product.value==="Male V Neck T-Shirt" && opt && opt.dataset && opt.dataset.basePrice){
      var base=Number(opt.dataset.basePrice);
-     var tax=Number(opt.dataset.taxRate||0);\n     var indicative=base*(1+tax/100)+175;
+     var tax=Number(opt.dataset.taxRate||0);
+     var indicative=base*(1+tax/100)+175;
      lines.innerHTML="<div>Qikink base price: <strong>"+money(base)+"</strong></div><div>Source tax ("+tax+"%): <strong>"+money(base*tax/100)+"</strong></div><div>Added allowance for print/delivery: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate. The ₹150–₹200 added amount is the allowance for printing, delivery and other order costs; your remaining profit is whatever is left after those costs. Final amount and serviceability are confirmed before payment.</small>";
    }else{
      lines.textContent="Price is not yet verified for this product/variant. PrimeConnect will confirm the final amount before payment.";
@@ -328,7 +329,8 @@ document.addEventListener("DOMContentLoaded",function(){
    var q=Math.max(1,Math.min(20,parseInt(qty.value||"1",10)));
    var extra="Quantity: "+q+".";
    if(product.value==="Male V Neck T-Shirt"&&opt&&opt.dataset.basePrice){
-     var base=Number(opt.dataset.basePrice), tax=Number(opt.dataset.taxRate||0);\n     var est=(base*(1+tax/100)+175)*q;
+     var base=Number(opt.dataset.basePrice), tax=Number(opt.dataset.taxRate||0);
+     var est=(base*(1+tax/100)+175)*q;
      extra+=" Indicative customer price estimate (includes ₹175 allowance for printing, delivery and other order costs): ₹"+est.toFixed(2)+". Final amount is confirmed before payment.";
    }
    if(notes)notes.value=(notes.value?notes.value+" | ":"")+extra;
