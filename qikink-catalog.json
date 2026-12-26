@@ -1,0 +1,266 @@
+{
+  "catalogVersion": 1,
+  "source": "Qikink SKU Descriptions export supplied by PrimeConnect",
+  "note": "Verified source SKU and base-price rows for Male V Neck T-Shirt | UV34. Shipping, print charges and final selling prices are not included.",
+  "products": [
+    {
+      "id": "UV34",
+      "name": "Male V Neck T-Shirt",
+      "category": "T-Shirts",
+      "variants": [
+        {
+          "sku": "MVnHs-Bk-S",
+          "color": "Black",
+          "size": "S",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Bk-M",
+          "color": "Black",
+          "size": "M",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Bk-L",
+          "color": "Black",
+          "size": "L",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Bk-XL",
+          "color": "Black",
+          "size": "XL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Bk-XXL",
+          "color": "Black",
+          "size": "XXL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Bk-3XL",
+          "color": "Black",
+          "size": "3XL",
+          "basePrice": 210,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Nb-S",
+          "color": "Navy Blue",
+          "size": "S",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Nb-M",
+          "color": "Navy Blue",
+          "size": "M",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Nb-L",
+          "color": "Navy Blue",
+          "size": "L",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Nb-XL",
+          "color": "Navy Blue",
+          "size": "XL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Nb-XXL",
+          "color": "Navy Blue",
+          "size": "XXL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Nb-3XL",
+          "color": "Navy Blue",
+          "size": "3XL",
+          "basePrice": 210,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Gm-S",
+          "color": "Grey Melange",
+          "size": "S",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Gm-M",
+          "color": "Grey Melange",
+          "size": "M",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Gm-L",
+          "color": "Grey Melange",
+          "size": "L",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Gm-XL",
+          "color": "Grey Melange",
+          "size": "XL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Gm-XXL",
+          "color": "Grey Melange",
+          "size": "XXL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Gm-3XL",
+          "color": "Grey Melange",
+          "size": "3XL",
+          "basePrice": 210,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rb-S",
+          "color": "Royal Blue",
+          "size": "S",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rb-M",
+          "color": "Royal Blue",
+          "size": "M",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rb-L",
+          "color": "Royal Blue",
+          "size": "L",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rb-XL",
+          "color": "Royal Blue",
+          "size": "XL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rb-XXL",
+          "color": "Royal Blue",
+          "size": "XXL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rb-3XL",
+          "color": "Royal Blue",
+          "size": "3XL",
+          "basePrice": 210,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rd-S",
+          "color": "Red",
+          "size": "S",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rd-M",
+          "color": "Red",
+          "size": "M",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rd-L",
+          "color": "Red",
+          "size": "L",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rd-XL",
+          "color": "Red",
+          "size": "XL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rd-XXL",
+          "color": "Red",
+          "size": "XXL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Rd-3XL",
+          "color": "Red",
+          "size": "3XL",
+          "basePrice": 210,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Wh-S",
+          "color": "White",
+          "size": "S",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Wh-M",
+          "color": "White",
+          "size": "M",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Wh-L",
+          "color": "White",
+          "size": "L",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Wh-XL",
+          "color": "White",
+          "size": "XL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Wh-XXL",
+          "color": "White",
+          "size": "XXL",
+          "basePrice": 190,
+          "taxRate": 5
+        },
+        {
+          "sku": "MVnHs-Wh-3XL",
+          "color": "White",
+          "size": "3XL",
+          "basePrice": 210,
+          "taxRate": 5
+        }
+      ]
+    }
+  ]
+}
