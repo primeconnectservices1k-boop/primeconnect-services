@@ -3,45 +3,7 @@
 <style>
 .qikink-featured{max-width:1180px;margin:0 auto;padding:68px 6%;}.qikink-heading{text-align:center;max-width:680px;margin:0 auto 30px}.qikink-heading h2{font-size:clamp(2rem,4vw,3rem);margin:8px 0}.qikink-heading p:not(.pod-kicker){opacity:.78;line-height:1.7}.qikink-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.qikink-product{overflow:hidden;border:1px solid rgba(7,91,112,.16);border-radius:20px;background:#fff;box-shadow:0 16px 42px rgba(12,40,55,.08)}.qikink-product>img{display:block;width:100%;height:300px;object-fit:cover}.qikink-product-copy{padding:24px}.qikink-tag{font-size:.72rem;letter-spacing:.12em;font-weight:700;color:#08758a}.qikink-product-copy h3{font-size:1.45rem;margin:9px 0}.qikink-product-copy p{opacity:.75}.qikink-product-copy label{display:block;font-weight:650;margin:18px 0 8px}.qikink-product-copy select{width:100%;padding:13px 14px;border:1px solid #cbd8dc;border-radius:10px;background:#fff;color:#172d38;font:inherit;margin-bottom:16px}.qikink-order-link{display:inline-flex;text-decoration:none;justify-content:center;width:100%;box-sizing:border-box}.qikink-disclaimer{text-align:center;font-size:.9rem;opacity:.7;margin:22px auto 0;max-width:760px;line-height:1.6}@media(max-width:700px){.qikink-featured{padding:48px 5%}.qikink-products{grid-template-columns:1fr}.qikink-product>img{height:260px}}
 </style>
-<script>
-document.addEventListener("DOMContentLoaded",function(){
-  document.querySelectorAll(".qikink-order-link").forEach(function(link){
-    link.href="#manual-order";
-    link.textContent="Buy Now";
-    link.addEventListener("click",function(){
-      var select=document.getElementById(link.dataset.select);
-      var product=document.getElementById("manual-product");
-      if(select && product){
-        product.value=link.dataset.product;
-        document.getElementById("manual-size").value=select.value;
-      }
-    });
-  });
-  var form=document.getElementById("manual-order-form");
-  if(form){
-    form.addEventListener("submit",function(event){
-      event.preventDefault();
-      if(!form.reportValidity())return;
-      var data=new FormData(form);
-      var selected=(data.get("size")||"").split("|");
-      var lines=[
-        "Hello PrimeConnect Services, I want to place an order request.",
-        "Product: "+data.get("product"),
-        "Size: "+(selected[0]||"Not applicable"),
-        "Store SKU: "+(selected[1]||"Not applicable"),
-        "Customer name: "+data.get("customer"),
-        "Mobile: "+data.get("mobile"),
-        "Address: "+data.get("address"),
-        "City: "+data.get("city"),
-        "State: "+data.get("state"),
-        "PIN code: "+data.get("pin"),
-        "Please confirm final price, shipping, availability and payment instructions before I pay."
-      ];
-      window.open("https://wa.me/918416821869?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
-    });
-  }
-});
-</script>
+
 
 
 <style>
@@ -71,14 +33,14 @@ document.addEventListener("DOMContentLoaded",function(){
 </div></section>
 
 <section class="qikink-featured" id="qikink-tshirts">
-  <div class="qikink-heading"><p class="pod-kicker">AVAILABLE SIZE OPTIONS</p><h2>Featured custom T-shirts</h2><p>Choose a size and message PrimeConnect to confirm the product, final price and delivery before ordering.</p></div>
+  <div class="qikink-heading"><p class="pod-kicker">AVAILABLE SIZE OPTIONS</p><h2>Featured custom T-shirts</h2><p>Choose a size, customise your design and submit your order request directly on this website.</p></div>
   <div class="qikink-products">
     <article class="qikink-product">
       <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85" alt="Custom T-shirt product preview" loading="lazy">
       <div class="qikink-product-copy"><span class="qikink-tag">QIKINK PRODUCT · BK</span><h3>Custom T-shirt 1</h3><p>One colour variant · Choose your size.</p>
         <label for="qikink-size-bk">Select size</label><select id="qikink-size-bk">
           <option value="XS|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hua">XS</option><option value="S|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hub">S</option><option value="M|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuU">M</option><option value="L|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuV">L</option><option value="XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kc">XL</option><option value="XXL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kd">XXL</option><option value="3XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Ke">3XL</option>
-        </select><a class="pod-button qikink-order-link" data-product="Custom T-shirt 1 (Bk)" data-select="qikink-size-bk" href="https://wa.me/918416821869">Enquire on WhatsApp ↗</a>
+        </select><a class="pod-button qikink-order-link" data-product="Custom T-shirt 1 (Bk)" data-select="qikink-size-bk" href="#custom-order">Customise & Order</a>
       </div>
     </article>
     <article class="qikink-product">
@@ -90,7 +52,7 @@ document.addEventListener("DOMContentLoaded",function(){
       </div>
     </article>
   </div>
-  <p class="qikink-disclaimer">These are enquiry options, not live checkout. Price, stock, print and delivery will be confirmed on WhatsApp. No payment is taken on this page.</p>
+  <p class="qikink-disclaimer">Submit your request using the secure order form below. Final price, stock, printing and delivery are confirmed by PrimeConnect before payment.</p>
 </section>
 
 
@@ -219,7 +181,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(f.type.indexOf("image/")===0){previewImg.src=URL.createObjectURL(f);previewImg.style.display="block";placeholder.style.display="none";}
   else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name;placeholder.style.display="block";}
  });
- document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Custom Print";a.href="#custom-order";a.addEventListener("click",function(){var wanted=a.dataset.product||"Custom T-shirt 1 (BK)";product.value=(wanted.toLowerCase().indexOf("white")>=0)?"Custom White T-shirt":"Custom T-shirt 1 (BK)";updateVariants();});});
+ document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Customise & Order";a.href="#custom-order";a.addEventListener("click",function(){var wanted=a.dataset.product||"Custom T-shirt 1 (BK)";product.value=(wanted.toLowerCase().indexOf("white")>=0)?"Custom White T-shirt":"Custom T-shirt 1 (BK)";updateVariants();var source=document.getElementById(a.dataset.select);if(source){var chosen=source.value.split("|")[0];var match=Array.from(size.options).find(function(o){return o.text===chosen;});if(match)size.value=match.value;}updatePreview();});});
  document.querySelectorAll(".pod-card-info a").forEach(function(a){
   var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
   if(heading){a.href="#custom-order";a.textContent="Custom Print";a.addEventListener("click",function(){var name=heading.textContent.trim();var match=Array.from(product.options).find(function(o){return o.text.toLowerCase().indexOf(name.toLowerCase().replace("custom ",""))>=0;});product.value=match?match.value:"Other custom product";updateVariants();});}
