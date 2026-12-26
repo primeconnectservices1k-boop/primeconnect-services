@@ -16,7 +16,7 @@
  <div class="row"><div class="field"><label for="admin-key">Admin API key</label><input id="admin-key" type="password" autocomplete="off" placeholder="Enter your Cloudflare ADMIN_API_KEY"></div><button class="btn" id="load-orders">Load orders</button><button class="btn secondary" id="clear-key">Clear key</button></div>
  <p class="status" id="admin-status" role="status" aria-live="polite">Enter the Admin API key you configured in Cloudflare Worker. Do not share it with customers or anyone else.</p>
 </section>
-<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><div class="row"><button class="btn secondary" id="refresh-orders">Refresh</button><button class="btn secondary" id="export-orders" disabled>Export CSV</button></div></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
+<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><div class="row"><button class="btn secondary" id="refresh-orders">Refresh</button><button class="btn secondary" id="export-orders" disabled>Export CSV</button></div></div><div class="field" style="margin:18px 0 10px"><label for="order-search">Search loaded orders</label><input id="order-search" type="search" placeholder="Order ID, customer, mobile or product" disabled></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
 </main>
 <script>
 (function(){
@@ -31,9 +31,14 @@
  async function api(path,options){const response=await fetch(API+path,Object.assign({headers:{"X-Admin-Key":adminKey,"Content-Type":"application/json"}},options||{}));const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false)throw new Error(data.error||("Request failed ("+response.status+")"));return data;}
  function addSelect(container,label,values,current,field,id){const box=el("div");const l=el("label","",label);const s=el("select");values.forEach(v=>{const o=el("option","",v);o.value=v;if(v===current)o.selected=true;s.appendChild(o)});box.append(l,s);container.appendChild(box);return {value:()=>s.value,field,id};}
  function render(list){
+  currentOrders=Array.isArray(list)?list:[];
+  document.getElementById("export-orders").disabled=!currentOrders.length;
+  document.getElementById("order-search").disabled=!currentOrders.length;
+  const term=(document.getElementById("order-search").value||"").trim().toLowerCase();
+  const visible=currentOrders.filter(o=>!term||[o.id,o.order_id,o.customer_name,o.customer,o.mobile,o.product,o.variant,o.status].some(v=>String(v??"").toLowerCase().includes(term)));
   orders.replaceChildren();
-  if(!Array.isArray(list)||!list.length){orders.appendChild(el("div","empty","No orders were returned."));return;}
-  list.forEach(o=>{
+  if(!visible.length){orders.appendChild(el("div","empty",currentOrders.length?"No matching orders.":"No orders were returned."));return;}
+  visible.forEach(o=>{
    const card=el("article","order"),head=el("div","order-head"),title=el("h3","", "Order #"+(o.id??o.order_id??"—")),date=el("span","meta",o.created_at||"");head.append(title,date);card.appendChild(head);
    const details=el("div","meta");
    details.textContent="Customer: "+(o.customer_name||o.customer||"—")+" · Mobile: "+(o.mobile||"—")+"\nProduct: "+(o.product||"—")+" · Variant: "+(o.variant||"—")+"\nQty: "+(o.quantity??1)+" · Total: "+(o.total_price??"To confirm")+"\nAddress: "+[o.address,o.city,o.state,o.pincode].filter(Boolean).join(", ")+"\nPayment method: "+(o.payment_method||"—")+" · Notes: "+(o.instructions||"—");
@@ -72,9 +77,10 @@
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primeconnect-orders-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
  }
  document.getElementById("export-orders").addEventListener("click",exportCsv);
+ document.getElementById("order-search").addEventListener("input",()=>render(currentOrders));
  document.getElementById("load-orders").addEventListener("click",()=>{adminKey=keyInput.value.trim();load()});
  document.getElementById("refresh-orders").addEventListener("click",load);
- document.getElementById("clear-key").addEventListener("click",()=>{adminKey="";currentOrders=[];document.getElementById("export-orders").disabled=true;keyInput.value="";orders.replaceChildren(el("div","empty","Admin key cleared. Enter it again to load orders."));say("Admin key cleared from this page.");});
+ document.getElementById("clear-key").addEventListener("click",()=>{adminKey="";currentOrders=[];document.getElementById("export-orders").disabled=true;document.getElementById("order-search").disabled=true;document.getElementById("order-search").value="";keyInput.value="";orders.replaceChildren(el("div","empty","Admin key cleared. Enter it again to load orders."));say("Admin key cleared from this page.");});
 })();
 </script>
 </body></html>
