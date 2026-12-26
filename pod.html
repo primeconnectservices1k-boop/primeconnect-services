@@ -194,6 +194,13 @@ document.addEventListener("DOMContentLoaded",function(){
   var d=new FormData(form), chosen=(d.get("size")||"").split("|"), selectedFile=fileInput.files[0];
   var button=form.querySelector(".order-submit");
   var status=document.getElementById("order-submit-status");
+  var selectedOption=size.options[size.selectedIndex];
+  var verifiedUnitPrice=(d.get("product")==="Male V Neck T-Shirt" && selectedOption && selectedOption.dataset.basePrice) ? Number(selectedOption.dataset.basePrice)+175 : 0;
+  if(!Number.isFinite(verifiedUnitPrice) || verifiedUnitPrice<=0){
+    status.textContent="Is product/variant ka verified price abhi available nahi hai. Isliye galat ₹0 order save nahi hoga. Kripya abhi Male V Neck T-Shirt ka verified variant select karein; baaki products ki price confirm hone par order option khulega.";
+    status.style.color="#a12b2b";
+    return;
+  }
   button.disabled=true;
   button.textContent="Submitting order request...";
   status.textContent="Please wait. Your order request is being saved securely.";
@@ -212,7 +219,7 @@ document.addEventListener("DOMContentLoaded",function(){
     design_file:selectedFile?selectedFile.name:"",
     payment_method:d.get("payment"),
     quantity:Math.max(1,Math.min(20,parseInt(d.get("quantity")||"1",10))),
-    unit_price:(d.get("product")==="Male V Neck T-Shirt" && size.options[size.selectedIndex] && size.options[size.selectedIndex].dataset.basePrice) ? (Number(size.options[size.selectedIndex].dataset.basePrice)+175) : 0,
+    unit_price:verifiedUnitPrice,
     instructions:d.get("notes")
   };
   try{
@@ -293,7 +300,7 @@ document.addEventListener("DOMContentLoaded", async function(){
 <article class="pod-card"><div class="product-stage stage-bedsheet"><img class="product-photo" src="https://item.elandrs.com/r/image/item/2024-07-22/73588363-074f-4fe2-b8e0-fb0b87c07b64.jpg?h=&q=90&w=1000" alt="Soft home linen and cushion lifestyle photograph" loading="lazy"><label>11 / HOME STYLE</label></div><div class="pod-card-info"><div><h3>Bedsheets & Home Linen</h3><p>Explore custom patterns and coordinated home accents.</p><p class="pc-product-price">Price on request <small>Not listed in supplied Qikink sheet</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20am%20interested%20in%20a%20custom%20bedsheet%20or%20home%20linen.%20Please%20share%20available%20options%20and%20pricing." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 <article class="pod-card custom-card"><div class="custom-art"><div class="custom-orbit">✳</div><span>ONE OF A KIND<br><small>JUST LIKE YOU</small></span><b>✦</b></div><div class="pod-card-info"><div><h3>Something custom?</h3><p>Have a design, logo or gift idea? Let's discuss it.</p><p class="pc-product-price">Price on request <small>Depends on selected product</small></p></div><a href="https://wa.me/918416821869?text=Hello%20PrimeConnect%2C%20I%20have%20a%20custom%20printing%20idea." target="_blank" rel="noopener">Enquire ↗</a></div></article>
 </div>
-<div class="pod-order-note"><strong>How it works</strong><span>1. Choose a product</span><span>2. Share your design idea</span><span>3. Confirm product, delivery and final price</span><p>Place an order request using the manual checkout above. Final price, shipping and availability are confirmed by WhatsApp before payment.</p></div>
+<div class="pod-order-note"><strong>How it works</strong><span>1. Choose a product</span><span>2. Share your design idea</span><span>3. Confirm product, delivery and final price</span><p>Place an order request using the manual checkout above. Final price, shipping and availability are confirmed by PrimeConnect before payment. Order submission stays on this website; it does not redirect to WhatsApp.</p></div>
 </section>
 <section class="pod-bottom"><p class="pod-kicker">YOUR IDEA, OUR NEXT PROJECT</p><h2>Ready to make it yours?</h2><p>Message us with the product, design idea and delivery city. We'll check the available options before confirming.</p><a class="pod-button" href="https://wa.me/918416821869?text=Hello%20PrimeConnect%20Studio%2C%20I%20want%20to%20discuss%20a%20custom%20print%20order." target="_blank" rel="noopener">Chat on WhatsApp ↗</a></section>
 </main><footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><p>Custom print ideas by PrimeConnect Studio. Photography: Unsplash contributors.</p><small>© 2026 PrimeConnect Services. Product availability and pricing are confirmed individually.</small></footer>
