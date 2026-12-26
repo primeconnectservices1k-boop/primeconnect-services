@@ -71,6 +71,7 @@ document.addEventListener("DOMContentLoaded",function(){
 .preview-image-wrap{min-height:130px;display:flex;align-items:center;justify-content:center;background:#edf3f4;border-radius:12px;overflow:hidden}
 .preview-image-wrap img{display:none;max-width:100%;max-height:220px;object-fit:contain}
 .preview-placeholder{font-size:.82rem;color:#71858c;text-align:center;padding:16px}
+.pc-mockup-wrap{display:flex;flex-direction:column;gap:6px;padding:8px}.pc-shirt-mockup{position:relative;width:min(100%,220px);height:205px;display:grid;place-items:center}.pc-shirt-mockup svg{width:100%;height:100%;filter:drop-shadow(0 7px 7px #163b4b18)}.pc-shirt-design-text{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:36%;max-height:46px;overflow:hidden;text-align:center;font-size:10px;font-weight:800;line-height:1.2;color:#075b70;overflow-wrap:anywhere;z-index:2}.pc-shirt-mockup img{position:absolute;display:none;top:36%;left:37%;width:26%;height:30%;object-fit:contain;z-index:3}.pc-shirt-label{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.08em;color:#71858c}
 .order-submit{width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#075b70,#087f8c);color:#fff;padding:16px;font:inherit;font-weight:800;cursor:pointer;margin-top:20px;box-shadow:0 9px 20px rgba(7,91,112,.18)}
 .order-note{font-size:.84rem;line-height:1.6;color:#647780;margin:14px 0 0}
 .payment-mini-detail{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#f2f7f8;font-size:.84rem;line-height:1.55}
@@ -119,7 +120,7 @@ document.addEventListener("DOMContentLoaded",function(){
     </div>
     <div class="order-field full"><label for="order-notes">Additional instructions (optional)</label><textarea id="order-notes" name="notes" rows="2" placeholder="Colour preference, device model for cover, or any other detail"></textarea></div>
    </div>
-   <div class="order-preview" aria-live="polite"><h3>Your design preview</h3><div class="preview-layout"><div class="preview-copy" id="order-preview-copy">Your selected product, size and custom text will appear here as you fill the form.</div><div class="preview-image-wrap"><img id="order-preview-image" alt="Your uploaded design preview"><span class="preview-placeholder" id="order-preview-placeholder">Your uploaded image preview will appear here.</span></div></div></div>
+   <div class="order-preview" aria-live="polite"><h3>Your design preview</h3><div class="preview-layout"><div class="preview-copy" id="order-preview-copy">Your selected product, size and custom text will appear here as you fill the form.</div><div class="preview-image-wrap pc-mockup-wrap"><div class="pc-shirt-mockup" aria-label="Live T-shirt design preview"><svg viewBox="0 0 240 220" role="img" aria-label="Plain T-shirt mockup"><path d="M78 18 48 31 15 73l31 25 19-22v125h110V76l19 22 31-25-33-42-30-13c-8 16-21 24-42 24S86 34 78 18Z" fill="#fff" stroke="#9aadb4" stroke-width="3" stroke-linejoin="round"/><path d="M78 18c8 16 21 24 42 24s34-8 42-24" fill="none" stroke="#9aadb4" stroke-width="3"/></svg><div class="pc-shirt-design-text" id="order-preview-design-text">YOUR DESIGN</div><img id="order-preview-image" alt="Your uploaded design preview"><span class="pc-shirt-label">FRONT VIEW · CONCEPT PREVIEW</span></div><span class="preview-placeholder" id="order-preview-placeholder">Add a name, text or image to preview it on the T-shirt.</span></div></div></div>
    <button class="order-submit" type="submit">Place Your Order Request</button><p id="order-submit-status" class="order-note" role="status" aria-live="polite"></p>
   </form>
   <p class="order-note">Your order request will be saved to PrimeConnect’s order system. This does not automatically charge you or place an order with Qikink. We will confirm print feasibility, final price, shipping and payment/COD availability first. The selected design file name is recorded, but the file itself is not uploaded yet. Never share your UPI PIN or OTP.</p>
@@ -129,7 +130,7 @@ document.addEventListener("DOMContentLoaded",function(){
 document.addEventListener("DOMContentLoaded",function(){
  var form=document.getElementById("custom-order-form");
  if(!form)return;
- var product=document.getElementById("order-product"), size=document.getElementById("order-size");
+ var product=document.getElementById("order-product"), size=document.getElementById("order-size"), hint=document.getElementById("variant-hint");
  var paymentSelect=document.getElementById("order-payment");
  var upiPanel=document.getElementById("pc-upi-panel"), codPanel=document.getElementById("pc-cod-panel");
  function updatePaymentPanels(){
@@ -165,6 +166,8 @@ document.addEventListener("DOMContentLoaded",function(){
  function updatePreview(){
   var text="<strong>Product:</strong> "+safeText(product.value||"Not selected")+"<br><strong>Size / variant:</strong> "+safeText(size.options[size.selectedIndex]?size.options[size.selectedIndex].text:"Not selected")+"<br><strong>Name:</strong> "+safeText(document.getElementById("order-nameprint").value||"Not added")+"<br><strong>Text:</strong> "+safeText(document.getElementById("order-text").value||"Not added")+"<br><strong>Placement:</strong> "+safeText(document.getElementById("order-placement").value);
   document.getElementById("order-preview-copy").innerHTML=text;
+  var designText=document.getElementById("order-preview-design-text");
+  if(designText){var label=document.getElementById("order-nameprint").value||document.getElementById("order-text").value||"YOUR DESIGN";designText.textContent=label;}
  }
  product.addEventListener("change",updateVariants);
  form.addEventListener("input",updatePreview);form.addEventListener("change",updatePreview);
