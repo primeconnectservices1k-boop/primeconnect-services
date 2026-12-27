@@ -211,7 +211,7 @@ export default {
         return json({ok:true,message:"Added to cart. Final price is confirmed by PrimeConnect before payment."},200,origin);
       } catch(e) { console.error("Cart add error",e); return json({error:"Could not update cart."},500,origin); }
     }
-    const cartDelete=path.match(/^\\/api\\/cart\\/(\\d+)$/);
+    const cartDelete=path.match(/^\/api\/cart\/(\d+)$/);
     if (cartDelete && request.method === "DELETE") {
       if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
       const customer=await getCustomer(request,env.DB);
