@@ -130,10 +130,30 @@ export default {
         const d = await request.json();
         const mobile = clean(d.mobile,20).replace(/\s+/g,"");
         const password = String(d.password || "");
+        const clientIp = clean(request.headers.get("CF-Connecting-IP") || "unknown",80);
+        const rateKey = await sha256(clientIp + "|" + mobile);
+        const lock = await env.DB.prepare("SELECT identifier FROM auth_rate_limits WHERE identifier=? AND locked_until > datetime('now') LIMIT 1").bind(rateKey).first();
+        if (lock) return json({error:"Too many login attempts. Please wait 15 minutes before trying again."},429,origin);
         const row = await env.DB.prepare("SELECT id,full_name,mobile,email,password_salt,password_hash,is_active FROM customers WHERE mobile=? LIMIT 1").bind(mobile).first();
-        if (!row || row.is_active !== 1 || password.length > 128) return json({error:"Invalid mobile number or password."},401,origin);
-        const candidate = await passwordHash(password,row.password_salt);
-        if (candidate !== row.password_hash) return json({error:"Invalid mobile number or password."},401,origin);
+        let valid = false;
+        if (row && row.is_active === 1 && password.length <= 128) {
+          const candidate = await passwordHash(password,row.password_salt);
+          valid = candidate === row.password_hash;
+        }
+        if (!valid) {
+          await env.DB.prepare(`
+            INSERT INTO auth_rate_limits (identifier,window_started_at,attempts,locked_until)
+            VALUES (?,datetime('now'),1,NULL)
+            ON CONFLICT(identifier) DO UPDATE SET
+              attempts=CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN 1 ELSE attempts+1 END,
+              window_started_at=CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN datetime('now') ELSE window_started_at END,
+              locked_until=CASE
+                WHEN (CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN 1 ELSE attempts+1 END) >= 5
+                THEN datetime('now','+15 minutes') ELSE NULL END
+          `).bind(rateKey).run();
+          return json({error:"Invalid mobile number or password."},401,origin);
+        }
+        await env.DB.prepare("DELETE FROM auth_rate_limits WHERE identifier=?").bind(rateKey).run();
         const token = await issueSession(env.DB,row.id);
         return json({ok:true,token,customer:{id:row.id,full_name:row.full_name,mobile:row.mobile,email:row.email}},200,origin);
       } catch(e) {
