@@ -95,3 +95,8 @@ Latest security addition: `migrations/004_login_rate_limits.sql` and the Worker 
 - Confirm the homepage POD feature links to the collection and to `My Account / My Orders`.
 - Confirm About, Services and Contact pages also expose the customer account link in the main navigation.
 - These navigation updates are committed to GitHub but still require GitHub Pages publication and a real mobile/desktop browser check.
+
+## Artwork picker validation check
+- Select a JPG, PNG, WEBP or PDF file no larger than 10 MB; confirm an image shows only a local preview and a PDF shows its filename.
+- Select an unsupported file type and a file larger than 10 MB; confirm each selection is cleared and a visible error appears before submitting.
+- Confirm the form still states that the file itself is not uploaded/stored. Client-side validation is not a substitute for a future private server upload service.
