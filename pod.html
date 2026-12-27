@@ -476,8 +476,11 @@ document.addEventListener("DOMContentLoaded",function(){
  var button=document.getElementById("pc-add-to-cart"),form=document.getElementById("custom-order-form");
  if(!button||!form)return;
  button.addEventListener("click",function(){
-  if(!form.reportValidity())return;
-  var data=new FormData(form),variant=document.getElementById("order-size");
+  var product=document.getElementById("order-product"),variant=document.getElementById("order-size"),quantity=document.getElementById("order-quantity");
+  if(!product.value){product.reportValidity();return;}
+  if(!variant.value){variant.reportValidity();return;}
+  if(!quantity.checkValidity()){quantity.reportValidity();return;}
+  var data=new FormData(form);
   var selected=variant.options[variant.selectedIndex];
   var params=new URLSearchParams();
   params.set("product",String(data.get("product")||""));
