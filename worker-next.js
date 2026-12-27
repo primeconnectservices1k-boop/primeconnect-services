@@ -489,12 +489,29 @@ export default {
         if (order.payment_status === "Paid") return json({error:"This order is already marked Paid. Do not record another receipt against it."},409,origin);
         const quantity = Math.max(1,Number(order.quantity)||1);
         const unitPrice = Math.round((amount/quantity)*100)/100;
-        await env.DB.batch([
-          env.DB.prepare("INSERT INTO payment_verifications (order_id,transaction_reference,confirmed_amount,admin_note) VALUES (?,?,?,?)")
-            .bind(orderId,reference,amount,note),
-          env.DB.prepare("UPDATE orders SET total_price=?,unit_price=?,payment_status='Paid' WHERE id=?")
-            .bind(amount,unitPrice,orderId)
+        // Make the receipt insert and Paid transition conditional inside one D1 batch.
+        // This prevents two concurrent admin requests from recording separate receipts for one order.
+        const paymentWrite = await env.DB.batch([
+          env.DB.prepare(`
+            INSERT INTO payment_verifications (order_id,transaction_reference,confirmed_amount,admin_note)
+            SELECT ?,?,?,?
+            WHERE EXISTS (
+              SELECT 1 FROM orders WHERE id=? AND payment_status <> 'Paid'
+            )
+          `).bind(orderId,reference,amount,note,orderId),
+          env.DB.prepare(`
+            UPDATE orders
+            SET total_price=?,unit_price=?,payment_status='Paid'
+            WHERE id=? AND payment_status <> 'Paid'
+              AND EXISTS (
+                SELECT 1 FROM payment_verifications
+                WHERE order_id=? AND transaction_reference=?
+              )
+          `).bind(amount,unitPrice,orderId,orderId,reference)
         ]);
+        if (!paymentWrite[0]?.meta?.changes || !paymentWrite[1]?.meta?.changes) {
+          return json({error:"Payment was not recorded. The order may already be Paid; refresh the order and payment history."},409,origin);
+        }
         return json({ok:true,orderId,payment_status:"Paid",confirmed_amount:amount,transaction_reference:reference},200,origin);
       } catch (error) {
         if (String(error).toLowerCase().includes("unique")) return json({error:"This transaction reference has already been recorded."},409,origin);
