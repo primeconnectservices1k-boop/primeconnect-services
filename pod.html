@@ -384,7 +384,7 @@ document.addEventListener("DOMContentLoaded",function(){
      var base=Number(opt.dataset.basePrice);
      var tax=Number(opt.dataset.taxRate||0);
      var indicative=base*(1+tax/100)+175;
-     lines.innerHTML="<div>Qikink base price: <strong>"+money(base)+"</strong></div><div>Source tax ("+tax+"%): <strong>"+money(base*tax/100)+"</strong></div><div>Added allowance for print/delivery: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate. The ₹150–₹200 added amount is the allowance for printing, delivery and other order costs; your remaining profit is whatever is left after those costs. Final amount and serviceability are confirmed before payment.</small>";
+     lines.innerHTML="<div>Qikink base price: <strong>"+money(base)+"</strong></div><div>Source tax ("+tax+"%): <strong>"+money(base*tax/100)+"</strong></div><div>Added allowance for print/delivery: <strong>₹175.00</strong></div><div>Quantity: <strong>"+q+"</strong></div><hr><div>Indicative product subtotal: <strong>"+money(indicative*q)+"</strong></div><small>Indicative estimate only. The ₹175 amount is a provisional allowance toward printing, delivery and other order costs; actual costs may be higher or lower. It is not guaranteed profit. PrimeConnect will confirm the final amount and delivery serviceability before payment.</small>";
    }else{
      lines.textContent="Price is not yet verified for this product/variant. PrimeConnect will confirm the final amount before payment.";
    }
