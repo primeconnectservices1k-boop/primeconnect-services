@@ -78,3 +78,6 @@ The following code-only updates were committed to `main`:
 - `65e414a`: checkout payment preference selector and explicit note that it does not collect payment.
 
 These commits are source-only. No Cloudflare Worker deployment, D1 migration, GitHub Pages browser test, live payment test, file-upload storage, PhonePe gateway, or Qikink fulfilment test has been completed. The product catalogue remains restricted to the one currently verified T-shirt style; the 200–250-product catalogue expansion remains pending the verified SKU import workflow.
+
+
+Login security addition — 27 December 2026: `migrations/004_login_rate_limits.sql` adds a D1 rate-limit table. The Worker hashes the connecting IP plus submitted mobile number, increments failed-login attempts, blocks the pair for 15 minutes after five failures, and clears the record after successful login. Apply migration 004 before deploying this Worker version. No live test has been performed.
