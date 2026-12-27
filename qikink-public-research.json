@@ -1,0 +1,58 @@
+{
+  "researchOnly": true,
+  "notForCheckout": true,
+  "source": "Official Qikink public collection listing",
+  "sourceUrl": "https://qikink.com/custom/collections/dropshipping-in-india/",
+  "checkedOn": "2026-12-27",
+  "important": "These are public listing examples, NOT verified PrimeConnect Store SKUs. Do not publish as purchasable variants or use as final landed cost. Qikink listing says displayed prices include print charges and GST; shipping is extra. Confirm current variant, seller-dashboard SKU, stock/availability and final fulfilment price in the Qikink account before enabling any item.",
+  "items": [
+    {
+      "name": "Acrylic Display Stand",
+      "category": "Home Decor",
+      "listedBasePriceINR": 165,
+      "gstAndPrintIncluded": true,
+      "shippingIncluded": false,
+      "storeSkuVerified": false
+    },
+    {
+      "name": "Acrylic Photo Frame With Stand",
+      "category": "Home Decor",
+      "listedBasePriceINR": 212,
+      "gstAndPrintIncluded": true,
+      "shippingIncluded": false,
+      "storeSkuVerified": false
+    },
+    {
+      "name": "Acrylic Poster",
+      "category": "Home Decor",
+      "listedBasePriceINR": 189,
+      "gstAndPrintIncluded": true,
+      "shippingIncluded": false,
+      "storeSkuVerified": false
+    },
+    {
+      "name": "AOP Full Sleeve Crop Top | FC38",
+      "category": "Tops",
+      "listedBasePriceINR": 368,
+      "gstAndPrintIncluded": true,
+      "shippingIncluded": false,
+      "storeSkuVerified": false
+    },
+    {
+      "name": "AOP Large Tote Bag | UT20",
+      "category": "Bags",
+      "listedBasePriceINR": 319,
+      "gstAndPrintIncluded": true,
+      "shippingIncluded": false,
+      "storeSkuVerified": false
+    },
+    {
+      "name": "AOP Scarf",
+      "category": "Accessories",
+      "listedBasePriceINR": 84,
+      "gstAndPrintIncluded": true,
+      "shippingIncluded": false,
+      "storeSkuVerified": false
+    }
+  ]
+}
