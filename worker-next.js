@@ -347,6 +347,70 @@ export default {
       }
     }
 
+    // Admin-only private product research records. These are not public storefront products.
+    if (path === "/admin/products" && request.method === "GET") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const result = await env.DB.prepare(`
+          SELECT id,product_key,product_name,category,description,qikink_product_id,
+                 base_cost,sku_count,verification_status,admin_notes,created_at,updated_at
+          FROM admin_products ORDER BY id DESC LIMIT 500
+        `).all();
+        return json({ ok:true, products:result.results || [] },200,origin);
+      } catch (error) {
+        console.error("Admin products list error",error);
+        return json({ error:"Product records unavailable. Apply migration 002 first." },503,origin);
+      }
+    }
+
+    if (path === "/admin/products" && request.method === "POST") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const d = await request.json();
+        const key = clean(d.product_key,80).toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
+        const name = clean(d.product_name,160);
+        const category = clean(d.category,80);
+        const description = clean(d.description,1000);
+        const qikinkId = clean(d.qikink_product_id,80);
+        const notes = clean(d.admin_notes,1000);
+        const baseCost = d.base_cost === "" || d.base_cost === null || d.base_cost === undefined ? null : Number(d.base_cost);
+        const skuCount = Number(d.sku_count || 0);
+        if (key.length < 2 || name.length < 2) return json({error:"Product key and product name are required."},400,origin);
+        if (baseCost !== null && (!Number.isFinite(baseCost) || baseCost < 0)) return json({error:"Base cost must be a valid non-negative number."},400,origin);
+        if (!Number.isInteger(skuCount) || skuCount < 0 || skuCount > 10000) return json({error:"SKU count must be a whole number from 0 to 10000."},400,origin);
+        const result = await env.DB.prepare(`
+          INSERT INTO admin_products
+            (product_key,product_name,category,description,qikink_product_id,base_cost,sku_count,verification_status,admin_notes)
+          VALUES (?,?,?,?,?,?,?,'Draft',?)
+        `).bind(key,name,category,description,qikinkId,baseCost,skuCount,notes).run();
+        return json({ok:true,id:result.meta.last_row_id,verification_status:"Draft"},201,origin);
+      } catch (error) {
+        if (String(error).toLowerCase().includes("unique")) return json({error:"This product key already exists."},409,origin);
+        console.error("Admin product create error",error);
+        return json({error:"Could not save product record. Apply migration 002 and retry."},503,origin);
+      }
+    }
+
+    const productMatch = path.match(/^\\/admin\\/products\\/(\\d+)$/);
+    if (productMatch && request.method === "PATCH") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const d = await request.json();
+        const status = clean(d.verification_status,30);
+        const notes = clean(d.admin_notes,1000);
+        if (!["Draft","Needs Review","Verified","Archived"].includes(status)) return json({error:"Invalid verification status."},400,origin);
+        const result = await env.DB.prepare("UPDATE admin_products SET verification_status=?,admin_notes=?,updated_at=datetime('now') WHERE id=?")
+          .bind(status,notes,Number(productMatch[1])).run();
+        return json({ok:true,updated:result.meta.changes>0,id:Number(productMatch[1]),verification_status:status},200,origin);
+      } catch (error) {
+        console.error("Admin product update error",error);
+        return json({error:"Could not update product record. Apply migration 002 first."},503,origin);
+      }
+    }
+
     // Admin-only customer directory. Never return password hashes or session tokens.
     if (path === "/admin/customers" && request.method === "GET") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
