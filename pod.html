@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="order-field"><label for="order-nameprint">Name to print (optional)</label><input id="order-nameprint" name="nameprint" maxlength="50" placeholder="Enter exact name"></div>
     <div class="order-field"><label for="order-placement">Print placement</label><select id="order-placement" name="placement"><option>Front</option><option>Back</option><option>Front and back</option><option>Center / full design</option><option>Not sure - please advise</option></select></div>
     <div class="order-field full"><label for="order-text">Text / quote to print</label><textarea id="order-text" name="printtext" rows="2" maxlength="250" placeholder="Type exact wording and spelling"></textarea></div>
-    <div class="order-field full"><label for="order-file">Upload your design / photo (optional)</label><input id="order-file" name="designfile" type="file" accept="image/*,.pdf"><p class="order-hint">Image preview is shown below. The selected file name is saved with your request, but the file itself is not uploaded yet. Please wait for PrimeConnect to contact you for the artwork file.</p></div>
+    <div class="order-field full"><label for="order-file">Upload your design / photo (optional)</label><input id="order-file" name="designfile" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"><p class="order-hint">Image preview is shown below. The selected file name is saved with your request, but the file itself is not uploaded yet. Please wait for PrimeConnect to contact you for the artwork file.</p></div>
     <div class="order-field"><label for="order-customer">Your full name</label><input id="order-customer" name="customer" autocomplete="name" required></div>
     <div class="order-field"><label for="order-mobile">Mobile number</label><input id="order-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" required></div>
     <div class="order-field full"><label for="order-address">Full delivery address</label><textarea id="order-address" name="address" rows="2" autocomplete="street-address" required></textarea></div>
@@ -218,9 +218,24 @@ document.addEventListener("DOMContentLoaded",function(){
  form.addEventListener("input",updatePreview);form.addEventListener("change",updatePreview);
  fileInput.addEventListener("change",function(){
   if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl="";}
-  var f=fileInput.files[0];if(!f){previewImg.style.display="none";placeholder.textContent="Add a name, text or image to preview it on the T-shirt.";placeholder.style.display="block";return;}
+  var f=fileInput.files[0],status=document.getElementById("order-submit-status");
+  if(!f){previewImg.style.display="none";placeholder.textContent="Add a name, text or image to preview it on the T-shirt.";placeholder.style.display="block";return;}
+  var allowed=["image/jpeg","image/png","image/webp","application/pdf"];
+  if(allowed.indexOf(f.type)<0){
+   fileInput.value="";previewImg.removeAttribute("src");previewImg.style.display="none";
+   placeholder.textContent="Unsupported file. Choose JPG, PNG, WEBP or PDF.";placeholder.style.display="block";
+   if(status){status.textContent="Please choose a JPG, PNG, WEBP or PDF design file.";status.style.color="#a12b2b";}
+   return;
+  }
+  if(f.size>10*1024*1024){
+   fileInput.value="";previewImg.removeAttribute("src");previewImg.style.display="none";
+   placeholder.textContent="File is larger than 10 MB. Choose a smaller design.";placeholder.style.display="block";
+   if(status){status.textContent="Design file is too large. Maximum size is 10 MB.";status.style.color="#a12b2b";}
+   return;
+  }
+  if(status){status.textContent="File selected for local preview only. It is not uploaded; PrimeConnect will request the original artwork separately.";status.style.color="#526b73";}
   if(f.type.indexOf("image/")===0){previewObjectUrl=URL.createObjectURL(f);previewImg.src=previewObjectUrl;previewImg.style.display="block";placeholder.style.display="none";}
-  else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name;placeholder.style.display="block";}
+  else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name+" (preview not available).";placeholder.style.display="block";}
  });
  document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Choose verified T-shirt";a.href="#custom-order";a.addEventListener("click",function(){product.value="Male V Neck T-Shirt";product.dispatchEvent(new Event("change"));updatePreview();});});
  document.querySelectorAll(".pod-card-info a").forEach(function(a){
