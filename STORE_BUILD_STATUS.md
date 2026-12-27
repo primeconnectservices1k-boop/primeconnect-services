@@ -35,6 +35,7 @@ This file distinguishes saved source code from features that have been deployed 
 - `pod.html`: store page with a My Account navigation link.
 - `qikink-catalog.json`: current verified catalogue data.
 - `qikink-public-research.json`: public examples for research only; not for customer checkout.
+- `QIKINK_SKU_IMPORT_GUIDE.md`: seller-dashboard steps, required import columns, pricing checks and go-live acceptance criteria.
 
 ## Safe rollout order
 
