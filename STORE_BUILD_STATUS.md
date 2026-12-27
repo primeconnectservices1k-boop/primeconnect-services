@@ -1,8 +1,13 @@
 # PrimeConnect Store Build Status
 
-Updated: 27 December 2026
+Updated: 27 December 2026 (homepage customer-navigation pass)
 
 This file distinguishes saved source code from features that have been deployed and tested.
+
+## Latest polish pass — 27 December 2026
+- Homepage navigation now exposes `My Account` directly, so returning customers can reach sign-in, saved addresses and My Orders without first opening the POD collection.
+- Homepage POD feature now offers both the collection and customer-account/order-history entry points; footer includes direct store/account links.
+- Commit: `9cc5abe` (`Add customer account access from homepage`). This is a GitHub source change only; GitHub Pages publication and browser verification are still pending.
 
 ## Seven requested workstreams (owner's exact scope)
 
