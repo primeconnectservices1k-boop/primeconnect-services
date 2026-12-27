@@ -50,6 +50,7 @@ document.addEventListener("DOMContentLoaded",function(){
 #pc-product-count{margin:0;color:#71838a;font:12px Arial,sans-serif}
 .pc-category-links a[aria-pressed="true"]{background:#087f89;color:#fff;border-color:#087f89}
 .pod-card[hidden]{display:none!important}
+.pc-no-products{margin:22px 0;padding:22px;border:1px dashed #b8d1d5;border-radius:14px;background:#f8fbfc;color:#526b73;text-align:center;font:600 14px/1.6 Arial,sans-serif}
 @media(max-width:650px){.pc-product-tools{margin:22px 0 14px}.pc-product-search{max-width:none}}
 </style>
 
@@ -354,6 +355,7 @@ document.addEventListener("DOMContentLoaded", async function(){
 <article class="pod-card"><div class="product-stage stage-bedsheet"><img class="product-photo" src="https://item.elandrs.com/r/image/item/2024-07-22/73588363-074f-4fe2-b8e0-fb0b87c07b64.jpg?h=&q=90&w=1000" alt="Soft home linen and cushion lifestyle photograph" loading="lazy"><label>11 / HOME STYLE</label></div><div class="pod-card-info"><div><h3>Bedsheets & Home Linen</h3><p>Explore custom patterns and coordinated home accents.</p><p class="pc-product-price">Price on request <small>Not listed in supplied Qikink sheet</small></p></div><a href="#custom-order">Enquire ↗</a></div></article>
 <article class="pod-card custom-card"><div class="custom-art"><div class="custom-orbit">✳</div><span>ONE OF A KIND<br><small>JUST LIKE YOU</small></span><b>✦</b></div><div class="pod-card-info"><div><h3>Something custom?</h3><p>Have a design, logo or gift idea? Let's discuss it.</p><p class="pc-product-price">Price on request <small>Depends on selected product</small></p></div><a href="#custom-order">Enquire ↗</a></div></article>
 </div>
+<p id="pc-no-products" class="pc-no-products" hidden>No products match this search. Try another product name or choose “All products”.</p>
 <div class="pod-order-note"><strong>How it works</strong><span>1. Choose a product</span><span>2. Share your design idea</span><span>3. Confirm product, delivery and final price</span><p>Place an order request using the manual checkout above. Final price, shipping and availability are confirmed by PrimeConnect before payment. Order submission stays on this website; it does not redirect to WhatsApp.</p></div>
 </section>
 <section class="pod-bottom"><p class="pod-kicker">YOUR IDEA, OUR NEXT PROJECT</p><h2>Ready to make it yours?</h2><p>Submit the order request using the form above. For questions before ordering, use the Contact page; final availability and price are confirmed before payment.</p><a class="pod-button" href="contact.html">Contact PrimeConnect ↗</a></section>
@@ -399,6 +401,7 @@ document.addEventListener("DOMContentLoaded",function(){
  var cards=Array.prototype.slice.call(document.querySelectorAll(".pod-intro .pod-card"));
  var search=document.getElementById("pc-product-search");
  var count=document.getElementById("pc-product-count");
+ var empty=document.getElementById("pc-no-products");
  var filters=Array.prototype.slice.call(document.querySelectorAll("[data-pc-filter]"));
  if(!cards.length||!count)return;
  var active="all";
@@ -421,6 +424,7 @@ document.addEventListener("DOMContentLoaded",function(){
    card.hidden=!show;if(show)visible++;
   });
   count.textContent="Showing "+visible+" of "+cards.length+" collection ideas";
+  if(empty)empty.hidden=visible!==0;
  }
  filters.forEach(function(link){
   link.addEventListener("click",function(){
