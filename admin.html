@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#075b70">
 <style>
-:root{font-family:Arial,Helvetica,sans-serif;color:#153448;background:#f2f7f8}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(110deg,#062f49,#087f87);color:#fff;padding:25px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 6px;font-size:25px}.top p{margin:0;color:#d6e9eb;font-size:14px}.wrap{max-width:1100px;margin:26px auto;padding:0 18px}.panel{background:#fff;border:1px solid #dce8eb;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 8px 26px #143b4b0a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:220px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input{width:100%;padding:12px;border:1px solid #c8d9de;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#087f87;color:white;padding:12px 17px;font-weight:750;cursor:pointer}.btn.secondary{background:#e8f1f3;color:#075b70}.btn:disabled{opacity:.55;cursor:wait}.status{font-size:13px;color:#536b76;margin:12px 0 0;line-height:1.5}.error{color:#a12b2b}.success{color:#087044}.order{border:1px solid #e0e9eb;border-radius:13px;padding:16px;margin:13px 0}.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order h3{margin:0 0 8px;font-size:17px}.meta{font-size:13px;line-height:1.7;color:#526a74;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.grid label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.grid select{width:100%;padding:10px;border:1px solid #cad9de;border-radius:8px;background:white;font:inherit}.save{margin-top:10px}.empty{padding:28px;text-align:center;color:#667d85;background:#f7fafb;border-radius:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{margin:16px auto}.panel{padding:16px}}
+:root{font-family:Arial,Helvetica,sans-serif;color:#153448;background:#f2f7f8}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(110deg,#062f49,#087f87);color:#fff;padding:25px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 6px;font-size:25px}.top p{margin:0;color:#d6e9eb;font-size:14px}.wrap{max-width:1100px;margin:26px auto;padding:0 18px}.panel{background:#fff;border:1px solid #dce8eb;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 8px 26px #143b4b0a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:220px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input{width:100%;padding:12px;border:1px solid #c8d9de;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#087f87;color:white;padding:12px 17px;font-weight:750;cursor:pointer}.btn.secondary{background:#e8f1f3;color:#075b70}.btn:disabled{opacity:.55;cursor:wait}.status{font-size:13px;color:#536b76;margin:12px 0 0;line-height:1.5}.error{color:#a12b2b}.success{color:#087044}.order{border:1px solid #e0e9eb;border-radius:13px;padding:16px;margin:13px 0}.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order h3{margin:0 0 8px;font-size:17px}.meta{font-size:13px;line-height:1.7;color:#526a74;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.grid label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.grid select,.product-edit input,.product-edit textarea{width:100%;padding:10px;border:1px solid #cad9de;border-radius:8px;background:white;font:inherit}.product-edit textarea{min-height:70px;resize:vertical}.product-edit label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.save{margin-top:10px}.empty{padding:28px;text-align:center;color:#667d85;background:#f7fafb;border-radius:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{margin:16px auto}.panel{padding:16px}}
 </style>
 </head>
 <body>
@@ -170,12 +170,36 @@
     const info=el("div","meta");
     info.textContent="Category: "+(p.category||"—")+" · Qikink ID: "+(p.qikink_product_id||"—")+"\nBase cost (research only): "+(p.base_cost===null?"Not entered":"₹"+p.base_cost)+" · SKU count: "+p.sku_count+"\n"+(p.description||"")+"\nAdmin notes: "+(p.admin_notes||"—");
     info.style.whiteSpace="pre-line";card.append(head,info);
-    const controls=el("div","row");const select=el("select");
-    ["Draft","Needs Review","Verified","Archived"].forEach(v=>{const opt=el("option","",v);opt.value=v;if(v===p.verification_status)opt.selected=true;select.appendChild(opt)});
-    const notes=el("input");notes.placeholder="Update admin notes";notes.value=p.admin_notes||"";
-    const save=el("button","btn secondary","Update record");
-    save.addEventListener("click",async()=>{save.disabled=true;try{await api("/admin/products/"+p.id,{method:"PATCH",body:JSON.stringify({verification_status:select.value,admin_notes:notes.value})});say("Product record updated.","success");await loadProducts();}catch(e){say("Product update failed: "+e.message,"error");save.disabled=false;}});
-    controls.append(select,notes,save);card.appendChild(controls);target.appendChild(card);
+    const controls=el("div","grid");controls.className="grid product-edit";
+    const field=(label,type,value,placeholder)=>{
+     const wrap=el("div");const l=el("label","",label);const input=type==="textarea"?el("textarea"):el("input");
+     if(type!=="textarea")input.type=type;
+     input.value=value??"";input.placeholder=placeholder||"";
+     wrap.append(l,input);controls.appendChild(wrap);return input;
+    };
+    const editName=field("Product name","text",p.product_name);
+    const editCategory=field("Category","text",p.category);
+    const editQikink=field("Qikink product ID","text",p.qikink_product_id);
+    const editCost=field("Base cost (₹)","number",p.base_cost===null?"":p.base_cost);editCost.min="0";editCost.step="0.01";
+    const editSku=field("SKU count","number",p.sku_count);editSku.min="0";editSku.step="1";
+    const editStatus=el("select");
+    ["Draft","Needs Review","Verified","Archived"].forEach(v=>{const opt=el("option","",v);opt.value=v;if(v===p.verification_status)opt.selected=true;editStatus.appendChild(opt)});
+    const statusWrap=el("div");statusWrap.append(el("label","","Verification status"),editStatus);controls.appendChild(statusWrap);
+    const editDescription=field("Description","textarea",p.description);
+    const editNotes=field("Admin notes","textarea",p.admin_notes);
+    const save=el("button","btn secondary","Save all product changes");save.style.marginTop="12px";
+    save.addEventListener("click",async()=>{
+     save.disabled=true;
+     try{
+      await api("/admin/products/"+p.id,{method:"PATCH",body:JSON.stringify({
+       product_name:editName.value,category:editCategory.value,qikink_product_id:editQikink.value,
+       base_cost:editCost.value,sku_count:editSku.value,description:editDescription.value,
+       admin_notes:editNotes.value,verification_status:editStatus.value
+      })});
+      say("Product details and verification status updated.","success");await loadProducts();
+     }catch(e){say("Product update failed: "+e.message,"error");save.disabled=false;}
+    });
+    card.append(controls,save);target.appendChild(card);
    });
    say("Loaded "+list.length+" private product record(s).","success");
   }catch(e){target.replaceChildren(el("div","empty","Product records unavailable. Apply migration 002 and deploy the updated Worker."));say("Could not load products: "+e.message,"error");}
