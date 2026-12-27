@@ -65,6 +65,18 @@
  const API="https://cool-tree-83c5.primeconnectservices1k.workers.dev";
  let mode="login",token=sessionStorage.getItem("pc_customer_token")||"",addresses=[];
  const $=id=>document.getElementById(id);
+ const incoming=new URLSearchParams(window.location.search);
+ const incomingProduct=incoming.get("product");
+ if(incomingProduct){
+  $("cart-product").value=incomingProduct.slice(0,120);
+  $("cart-variant").value=(incoming.get("variant")||"").slice(0,100);
+  $("cart-sku").value=(incoming.get("sku")||"").slice(0,100);
+  $("cart-qty").value=String(Math.max(1,Math.min(20,Number(incoming.get("quantity")||1))));
+  $("cart-name").value=(incoming.get("custom_name")||"").slice(0,100);
+  $("cart-text").value=(incoming.get("custom_text")||"").slice(0,300);
+  $("cart-placement").value=(incoming.get("placement")||"").slice(0,60);
+  const notice=document.createElement("div");notice.className="status good";notice.textContent="Your customised product details have been brought over from the store. Login or create an account, review the details, then add the item to your cart."; $("auth-panel").appendChild(notice);
+ }
  function status(id,msg,kind){$(id).textContent=msg;$(id).className="status "+(kind||"");}
  async function api(path,opts={}){
   const headers={"Content-Type":"application/json"};
