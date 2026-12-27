@@ -302,7 +302,8 @@ export default {
         }
 
         const quantity = Number(data.quantity || 1);
-        // Browser-supplied prices are not authoritative. Keep this request enquiry-only until server-side catalog pricing is wired.\n        const unitPrice = 0;
+        // Browser-supplied prices are not authoritative. Keep this request enquiry-only until server-side catalog pricing is wired.
+        const unitPrice = 0;
 
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
           return json({ error: "Quantity must be between 1 and 20" }, 400, origin);
