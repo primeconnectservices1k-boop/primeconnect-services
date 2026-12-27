@@ -41,6 +41,18 @@ document.addEventListener("DOMContentLoaded",function(){
 @media(max-width:760px){.pc-store-announcement{gap:8px 14px;font-size:9px}.pc-store-benefits{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 14px}.pc-store-benefits>div{padding:10px 9px;grid-template-columns:28px 1fr;column-gap:7px}.pc-benefit-icon{width:27px;height:27px}.pc-store-benefits strong{font-size:11px}.pc-store-benefits small{font-size:10px}.pc-category-shortcuts{padding:38px 18px 12px;display:block}.pc-category-links{margin-top:18px;gap:7px}.pc-category-links a{font-size:11px;padding:9px 12px}}
 </style>
 
+
+<style id="pc-product-filter-style">
+.pc-product-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 18px}
+.pc-product-search{display:flex;align-items:center;gap:10px;min-width:min(100%,280px);max-width:390px;flex:1;padding:0 14px;border:1px solid #d6e6e8;border-radius:11px;background:#fff;color:#087f89}
+.pc-product-search span{font-size:23px;line-height:1}
+.pc-product-search input{width:100%;min-width:0;padding:13px 0;border:0;outline:0;background:transparent;color:#12394d;font:14px Arial,sans-serif}
+#pc-product-count{margin:0;color:#71838a;font:12px Arial,sans-serif}
+.pc-category-links a[aria-pressed="true"]{background:#087f89;color:#fff;border-color:#087f89}
+.pod-card[hidden]{display:none!important}
+@media(max-width:650px){.pc-product-tools{margin:22px 0 14px}.pc-product-search{max-width:none}}
+</style>
+
 </head><body class="pod-page">
 <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><nav><a href="index.html">Home</a><a href="#collections">Shop</a><a href="#custom-order">Customise</a><a href="about.html">About</a><a href="services.html">Services</a><a href="contact.html" class="nav-cta">Contact</a></nav></header>
 <div class="pc-store-announcement"><span>PERSONALISED JUST FOR YOU</span><span>Made-to-order products · India-wide enquiries</span><a href="#collections">Explore collection ↓</a></div>
@@ -54,7 +66,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <section class="pc-store-benefits" aria-label="Store benefits"><div><span class="pc-benefit-icon">✦</span><strong>Made personal</strong><small>Your name, artwork or idea</small></div><div><span class="pc-benefit-icon">✓</span><strong>Order confirmation</strong><small>Final price checked before payment</small></div><div><span class="pc-benefit-icon">↗</span><strong>Direct order request</strong><small>Submit on this website</small></div><div><span class="pc-benefit-icon">♡</span><strong>Thoughtful gifting</strong><small>For everyday moments</small></div></section>
 
-<section class="pc-category-shortcuts" aria-label="Shop categories"><div><p class="pod-kicker">FIND YOUR NEXT FAVOURITE</p><h2>Shop by category</h2></div><div class="pc-category-links"><a href="#collections">T-shirts</a><a href="#collections">Mugs</a><a href="#collections">Phone covers</a><a href="#collections">Hoodies</a><a href="#collections">Tote bags</a><a href="#collections">Home & gifts</a></div></section>
+<section class="pc-category-shortcuts" aria-label="Shop categories"><div><p class="pod-kicker">FIND YOUR NEXT FAVOURITE</p><h2>Shop by category</h2></div><div class="pc-category-links"><a href="#collections" data-pc-filter="all" aria-pressed="true">All products</a><a href="#collections" data-pc-filter="apparel" aria-pressed="false">Apparel</a><a href="#collections" data-pc-filter="accessories" aria-pressed="false">Accessories</a><a href="#collections" data-pc-filter="home" aria-pressed="false">Home & gifts</a><a href="#collections" data-pc-filter="stationery" aria-pressed="false">Stationery</a></div></section>
 
 <section class="qikink-featured" id="qikink-tshirts">
   <div class="qikink-heading"><p class="pod-kicker">AVAILABLE SIZE OPTIONS</p><h2>Featured custom T-shirts</h2><p>Choose a size, customise your design and submit your order request directly on this website.</p></div>
@@ -327,6 +339,7 @@ document.addEventListener("DOMContentLoaded", async function(){
 .pc-product-price small{display:block;font-size:.72rem;font-weight:550;color:#71828a;margin-top:3px}
 </style>
 <section class="pod-intro" id="collections"><p class="pod-kicker">THE CUSTOM COLLECTION</p><h2>Little things. Big personality.</h2><p>Discover more ways to personalise your everyday. Choose an idea, share your design and ask us to confirm availability, print options and pricing.</p>
+<div class="pc-product-tools"><label class="pc-product-search"><span>⌕</span><input id="pc-product-search" type="search" placeholder="Search products..." aria-label="Search products"></label><p id="pc-product-count" aria-live="polite">Showing all collection ideas</p></div>
 <div class="pod-grid">
 <article class="pod-card"><div class="product-stage stage-tee"><img class="product-photo" src="https://images.unsplash.com/photo-1620799139507-2a76f79a2f4d?auto=format&fit=crop&w=1000&q=85" alt="Folded white cotton T-shirt product photograph" loading="lazy"><label>01 / WEAR IT</label></div><div class="pod-card-info"><div><h3>Custom T-shirts</h3><p>Everyday fits with your design, quote or artwork.</p><p class="pc-product-price">₹375–₹396 <small>Indicative range incl. 5% source tax + ₹175 allowance*</small></p></div><a href="#custom-order">Enquire ↗</a></div></article>
 <article class="pod-card"><div class="product-stage stage-mug"><img class="product-photo" src="https://images.unsplash.com/photo-1611502692278-8790788af174?auto=format&fit=crop&w=1000&q=85" alt="White ceramic mug product photograph" loading="lazy"><label>02 / SIP IT</label></div><div class="pod-card-info"><div><h3>Printed Mugs</h3><p>A favourite photo, name or message for your cup.</p><p class="pc-product-price">Price on request <small>Qikink price not in supplied sheet</small></p></div><a href="#custom-order">Enquire ↗</a></div></article>
@@ -380,4 +393,45 @@ document.addEventListener("DOMContentLoaded",function(){
  refresh();
 });
 </script>
+
+<script id="pc-product-filter-script">
+document.addEventListener("DOMContentLoaded",function(){
+ var cards=Array.prototype.slice.call(document.querySelectorAll(".pod-intro .pod-card"));
+ var search=document.getElementById("pc-product-search");
+ var count=document.getElementById("pc-product-count");
+ var filters=Array.prototype.slice.call(document.querySelectorAll("[data-pc-filter]"));
+ if(!cards.length||!count)return;
+ var active="all";
+ cards.forEach(function(card){
+  var h=card.querySelector("h3");
+  var name=(h?h.textContent:"").toLowerCase();
+  var category="accessories";
+  if(/t-shirt|hoodie|shirt/.test(name))category="apparel";
+  else if(/mug|phone|cover|tote|cap|bottle/.test(name))category="accessories";
+  else if(/cushion|poster|wall art|bedsheet|linen|custom/.test(name))category="home";
+  else if(/notebook|journal|planner/.test(name))category="stationery";
+  card.dataset.pcCategory=category;
+ });
+ function apply(){
+  var q=(search?search.value:"").trim().toLowerCase(), visible=0;
+  cards.forEach(function(card){
+   var matchCategory=active==="all"||card.dataset.pcCategory===active;
+   var matchText=!q||card.textContent.toLowerCase().indexOf(q)>=0;
+   var show=matchCategory&&matchText;
+   card.hidden=!show;if(show)visible++;
+  });
+  count.textContent="Showing "+visible+" of "+cards.length+" collection ideas";
+ }
+ filters.forEach(function(link){
+  link.addEventListener("click",function(){
+   active=link.dataset.pcFilter||"all";
+   filters.forEach(function(other){other.setAttribute("aria-pressed",other===link?"true":"false");});
+   apply();
+  });
+ });
+ if(search)search.addEventListener("input",apply);
+ apply();
+});
+</script>
+
 </body></html>
