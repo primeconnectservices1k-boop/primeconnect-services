@@ -557,6 +557,15 @@ export default {
         if (!statusFields[field].includes(value)) {
           return json({ error: "Invalid " + field }, 400, origin);
         }
+        if (field === "payment_status") {
+          const current = await env.DB.prepare(
+            "SELECT payment_status FROM orders WHERE id=? LIMIT 1"
+          ).bind(orderId).first();
+          if (!current) return json({error:"Order not found."},404,origin);
+          if (current.payment_status === "Paid") {
+            return json({error:"A verified Paid order cannot be downgraded from this status control. Use a separately audited refund process."},409,origin);
+          }
+        }
         const result = await env.DB.prepare(
           `UPDATE orders SET ${field} = ? WHERE id = ?`
         ).bind(value, orderId).run();
