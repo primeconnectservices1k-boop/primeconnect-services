@@ -280,7 +280,8 @@ export default {
       const customer=await getCustomer(request,env.DB);
       if (!customer) return json({error:"Please login."},401,origin);
       const rows=await env.DB.prepare(`
-        SELECT o.id,o.order_date,o.product,o.variant,o.quantity,o.total_price,o.status,o.payment_status,o.delivery_status
+        SELECT o.id,o.order_date,o.product,o.variant,o.quantity,o.total_price,o.status,o.payment_status,o.delivery_status,
+               o.address,o.city,o.state,o.pincode,o.payment_method,o.instructions
         FROM customer_order_links l JOIN orders o ON o.id=l.order_id
         WHERE l.customer_id=? ORDER BY o.id DESC LIMIT 100
       `).bind(customer.id).all();
