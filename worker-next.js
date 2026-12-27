@@ -347,6 +347,29 @@ export default {
       }
     }
 
+    // Admin-only customer directory. Never return password hashes or session tokens.
+    if (path === "/admin/customers" && request.method === "GET") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const result = await env.DB.prepare(`
+          SELECT c.id,c.full_name,c.mobile,c.email,c.created_at,c.is_active,
+            COUNT(DISTINCT l.order_id) AS order_count,
+            MAX(o.order_date) AS last_order_date
+          FROM customers c
+          LEFT JOIN customer_order_links l ON l.customer_id=c.id
+          LEFT JOIN orders o ON o.id=l.order_id
+          GROUP BY c.id
+          ORDER BY c.id DESC
+          LIMIT 500
+        `).all();
+        return json({ ok:true, customers:result.results || [] },200,origin);
+      } catch (error) {
+        console.error("Admin customers error",error);
+        return json({ error:"Could not load customers. Confirm the customer-account migration has been applied." },503,origin);
+      }
+    }
+
     if (path === "/admin/orders" && request.method === "GET") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
       if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
