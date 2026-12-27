@@ -16,6 +16,15 @@ This file distinguishes saved source code from features that have been deployed 
 | 6 | My Orders/Admin | Existing Admin Panel remains in `admin.html`. Draft customer-owned My Orders endpoint and account view are included in the new Worker/account files. Needs deployment and testing. |
 | 7 | Qikink order creation/tracking | Sandbox token authentication test exists. Actual Qikink order submission, webhook/status sync and production tracking are not implemented. |
 
+## Qikink catalogue/API verification — 27 December 2026
+
+- Qikink's official public site currently advertises 350+ base products and 2,750+ SKU combinations across 13 collections.
+- Qikink's official help article confirms that a seller must create/save a product in the Qikink dashboard, select its colour/size and print placement, and then obtain the generated Store SKUs from My Products → View Variations.
+- Qikink's official API documentation is publicly discoverable at https://server.qikink.com/doc/api/ and lists product, category, colour, size, print-type, design-placement, shipping and order resource groups. The documentation page did not expose readable endpoint schemas in the research view, so no unverified endpoint or response format has been added to the Worker.
+- The official pricing page contains product-specific base prices and GST rates; these are not necessarily the final customer price. Printing, shipping, COD, taxes and selected variants must be included before a selling price is published.
+- Therefore, catalogue expansion must use the account's actual generated Store SKUs and current pricing, not guessed SKU combinations or generic catalogue imagery.
+- The previously uploaded source workbooks remain the source material for the offline catalogue build. The spreadsheet-to-catalogue processing step is currently blocked by a tool availability/quota limit; no substitute executor has been used to bypass that restriction.
+
 ## Important files
 
 - `worker-current.js`: snapshot of the current deployed Worker source supplied by the store owner. Keep as a reference.
