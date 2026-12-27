@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div class="order-steps"><span class="order-step active">1 · Product & size</span><span class="order-step">2 · Your design</span><span class="order-step">3 · Preview</span><span class="order-step">4 · Order request</span></div>
   <form id="custom-order-form">
    <div class="order-grid">
-    <div class="order-field"><label for="order-product">Choose product</label><select id="order-product" name="product" required><option value="">Select a product</option><option disabled>Custom T-shirt 1 (BK) — price setup pending</option><option value="Male V Neck T-Shirt">Male V Neck T-Shirt — verified variants</option><option disabled>Custom White T-shirt — price setup pending</option><option disabled>Printed Mug — price setup pending</option><option disabled>Mobile Cover — price setup pending</option><option disabled>Custom Hoodie — price setup pending</option><option disabled>Tote Bag — price setup pending</option><option disabled>Custom Cap — price setup pending</option><option disabled>Cushion Cover — price setup pending</option><option disabled>Printed Bottle — price setup pending</option><option disabled>Notebook / Journal — price setup pending</option><option disabled>Poster / Wall Art — price setup pending</option><option disabled>Bedsheet / Home Linen — not yet verified in Qikink file</option><option disabled>Other custom product — contact us for availability</option></select></div>
+    <div class="order-field"><label for="order-product">Choose product</label><select id="order-product" name="product" required><option value="">Select a product</option><option value="Male V Neck T-Shirt">Male V Neck T-Shirt — verified variants</option><option value="Custom T-shirt 1 (BK)">Custom T-shirt 1 (BK) — enquiry only</option><option value="Custom White T-shirt">Custom White T-shirt — enquiry only</option><option value="Printed Mug">Printed Mug — enquiry only</option><option value="Mobile Cover">Mobile Cover — enquiry only</option><option value="Custom Hoodie">Custom Hoodie — enquiry only</option><option value="Tote Bag">Tote Bag — enquiry only</option><option value="Custom Cap">Custom Cap — enquiry only</option><option value="Cushion Cover">Cushion Cover — enquiry only</option><option value="Printed Bottle">Printed Bottle — enquiry only</option><option value="Notebook / Journal">Notebook / Journal — enquiry only</option><option value="Poster / Wall Art">Poster / Wall Art — enquiry only</option><option value="Bedsheet / Home Linen">Bedsheet / Home Linen — availability enquiry</option><option value="Other custom product">Other custom product — enquiry only</option></select></div>
     <div class="order-field"><label for="order-size">Size / variant</label><select id="order-size" name="size" required><option value="">Choose product first</option></select><p class="order-hint" id="variant-hint">Abhi online verified price Male V Neck T-Shirt ke liye available hai. Baaki products ki price aur exact variant confirm hone ke baad checkout enable hoga.</p></div>
     <div class="order-field"><label for="order-quantity">Quantity</label><input id="order-quantity" name="quantity" type="number" min="1" max="20" value="1" required><p class="order-hint">Choose 1–20 pieces.</p></div>
     <div class="order-field full" id="pc-price-summary" style="padding:14px;border:1px solid #d9e5e9;border-radius:12px;background:#f7fafb"><strong>Order price summary</strong><p id="pc-price-lines" style="margin:8px 0 0">Select a verified product and variant to see its indicative product price. Printing and delivery costs will be deducted from the added ₹150–₹200 allowance; remaining amount is your profit. Final charges are confirmed before payment.</p></div>
@@ -186,18 +186,23 @@ document.addEventListener("DOMContentLoaded",function(){
  var fileInput=document.getElementById("order-file"), previewImg=document.getElementById("order-preview-image"), placeholder=document.getElementById("order-preview-placeholder");
  var previewObjectUrl="";
  form.addEventListener("reset",function(){setTimeout(function(){product.dispatchEvent(new Event("change"));},0);});
- var variants={
-  "Custom T-shirt 1 (BK)":[["XS","XS|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hua"],["S","S|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8Hub"],["M","M|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuU"],["L","L|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ8HuV"],["XL","XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kc"],["XXL","XXL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Kd"],["3XL","3XL|v-9RGj0yCEaVZW1cMLNBAsbfUrAzZ83Ke"]],
-  "Custom White T-shirt":[["XS","XS|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KV"],["S","S|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kf"],["M","M|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KY"],["L","L|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KZ"],["XL","XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Ka"],["XXL","XXL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83Kb"],["3XL","3XL|v-9RGj0yCEaVZW1cMLNBAvubfUrAzZ83KU"]]
- };
  function updateVariants(){
   var p=product.value;size.innerHTML="";
   var first=document.createElement("option");first.value="";first.textContent="Select size / variant";size.appendChild(first);
-  if(variants[p]){variants[p].forEach(function(v){var o=document.createElement("option");o.value=v[1];o.textContent=v[0];size.appendChild(o);});document.getElementById("variant-hint").textContent="Select the available T-shirt size.";}
-  else if(p==="Printed Mug"||p==="Printed Bottle"){["Standard"].forEach(addSimple);document.getElementById("variant-hint").textContent="Standard variant; exact model and availability will be confirmed.";}
-  else if(p==="Mobile Cover"){addSimple("Enter phone model in additional instructions");document.getElementById("variant-hint").textContent="Please type your exact phone brand and model in Additional instructions.";}
-  else if(p){["S","M","L","XL","XXL","3XL","Not sure - please advise"].forEach(addSimple);document.getElementById("variant-hint").textContent="Sizes and variants depend on the product; we will confirm availability.";}
-  else{document.getElementById("variant-hint").textContent="Available size or variant options will appear here.";}
+  if(p==="Male V Neck T-Shirt"){
+    document.getElementById("variant-hint").textContent="Loading verified Qikink colour and size options...";
+  }else if(p==="Printed Mug"||p==="Printed Bottle"){
+    addSimple("Standard - exact model to be confirmed");
+    document.getElementById("variant-hint").textContent="Enquiry only: exact model, availability and price will be confirmed before payment.";
+  }else if(p==="Mobile Cover"){
+    addSimple("Phone model to be confirmed");
+    document.getElementById("variant-hint").textContent="Enquiry only: enter your exact phone brand and model in Additional instructions.";
+  }else if(p){
+    ["S","M","L","XL","XXL","3XL","Not sure - please advise"].forEach(addSimple);
+    document.getElementById("variant-hint").textContent="Enquiry only: size, variant, availability and price will be confirmed before payment. No payment is collected now.";
+  }else{
+    document.getElementById("variant-hint").textContent="Available size or variant options will appear here.";
+  }
   updatePreview();
   function addSimple(label){var o=document.createElement("option");o.value=label;o.textContent=label;size.appendChild(o);}
  }
@@ -245,8 +250,13 @@ document.addEventListener("DOMContentLoaded",function(){
   var status=document.getElementById("order-submit-status");
   var selectedOption=size.options[size.selectedIndex];
   var verifiedUnitPrice=(d.get("product")==="Male V Neck T-Shirt" && selectedOption && selectedOption.dataset.basePrice) ? Number(selectedOption.dataset.basePrice)*(1+Number(selectedOption.dataset.taxRate||0)/100)+175 : 0;
-  if(!Number.isFinite(verifiedUnitPrice) || verifiedUnitPrice<=0){
-    status.textContent="Is product/variant ka verified price abhi available nahi hai. Isliye galat ₹0 order save nahi hoga. Kripya abhi Male V Neck T-Shirt ka verified variant select karein; baaki products ki price confirm hone par order option khulega.";
+  if(!d.get("product")){
+    status.textContent="Please select a product first.";
+    status.style.color="#a12b2b";
+    return;
+  }
+  if(d.get("product")==="Male V Neck T-Shirt" && (!selectedOption || !selectedOption.dataset.basePrice || !Number.isFinite(verifiedUnitPrice) || verifiedUnitPrice<=0)){
+    status.textContent="Please choose one of the verified Male V Neck T-shirt colour and size options.";
     status.style.color="#a12b2b";
     return;
   }
@@ -269,7 +279,7 @@ document.addEventListener("DOMContentLoaded",function(){
     payment_method:d.get("payment"),
     quantity:Math.max(1,Math.min(20,parseInt(d.get("quantity")||"1",10))),
     unit_price:verifiedUnitPrice,
-    instructions:d.get("notes")
+    instructions:[d.get("notes"),verifiedUnitPrice===0?"ENQUIRY ONLY: variant, availability and final price must be confirmed by PrimeConnect before payment.":""].filter(Boolean).join(" | ")
   };
   try{
     var response=await fetch("https://cool-tree-83c5.primeconnectservices1k.workers.dev/api/orders",{
@@ -279,7 +289,7 @@ document.addEventListener("DOMContentLoaded",function(){
     });
     var result=await response.json().catch(function(){return {};});
     if(!response.ok||!result.ok)throw new Error(result.error||"Order could not be saved.");
-    status.textContent="Thank you! Your order request #"+result.orderId+" has been received. PrimeConnect will contact you to confirm price, design, delivery and payment.";
+    status.textContent=(verifiedUnitPrice===0?"Thank you! Your product enquiry #":"Thank you! Your order request #")+result.orderId+" has been received. PrimeConnect will confirm availability, final price, design, delivery and payment before accepting the order.";
     status.style.color="#087044";
     form.reset();
     if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl="";}
