@@ -17,6 +17,7 @@
  <p class="status" id="admin-status" role="status" aria-live="polite">Enter the Admin API key you configured in Cloudflare Worker. Do not share it with customers or anyone else.</p>
 </section>
 <section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><div class="row"><button class="btn secondary" id="refresh-orders">Refresh</button><button class="btn secondary" id="export-orders" disabled>Export CSV</button></div></div><div class="field" style="margin:18px 0 10px"><label for="order-search">Search loaded orders</label><input id="order-search" type="search" placeholder="Order ID, customer, mobile or product" disabled></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
+<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer directory</h2><p class="status" style="margin:0">Admin-only list of registered customers and their order counts. Passwords and login tokens are never displayed.</p></div><button class="btn secondary" id="load-customers">Load customers</button></div><div id="customers" style="margin-top:14px"><div class="empty">Load the Admin API key first, then select “Load customers”.</div></div></section>
 </main>
 <script>
 (function(){
@@ -77,6 +78,25 @@
   const blob=new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primeconnect-orders-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
+ async function loadCustomers(){
+  if(!adminKey){say("Please enter your Admin API key first.","error");return;}
+  const target=document.getElementById("customers");target.replaceChildren(el("div","empty","Loading registered customers…"));
+  try{
+   const data=await api("/admin/customers");
+   const list=Array.isArray(data.customers)?data.customers:[];
+   target.replaceChildren();
+   if(!list.length){target.appendChild(el("div","empty","No registered customers yet."));return;}
+   list.forEach(c=>{
+    const card=el("article","order"),head=el("div","order-head");
+    head.append(el("h3","",c.full_name||"Customer"),el("span","meta",c.is_active===1?"Active":"Inactive"));
+    const details=el("div","meta");
+    details.textContent="Mobile: "+(c.mobile||"—")+" · Email: "+(c.email||"—")+"\nOrders: "+(c.order_count??0)+" · Registered: "+(c.created_at||"—")+" · Last order: "+(c.last_order_date||"—");
+    details.style.whiteSpace="pre-line";card.append(head,details);target.appendChild(card);
+   });
+   say("Loaded "+list.length+" registered customer(s).","success");
+  }catch(e){target.replaceChildren(el("div","empty","Customer list unavailable. Apply the customer-account migration and check Worker deployment."));say("Could not load customers: "+e.message,"error");}
+ }
+ document.getElementById("load-customers").addEventListener("click",loadCustomers);
  document.getElementById("export-orders").addEventListener("click",exportCsv);
  document.getElementById("order-search").addEventListener("input",()=>render(currentOrders));
  document.getElementById("load-orders").addEventListener("click",()=>{adminKey=keyInput.value.trim();load()});
