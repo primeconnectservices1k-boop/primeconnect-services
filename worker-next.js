@@ -280,6 +280,21 @@ export default {
         return json({ok:true,message:"Added to cart. Final price is confirmed by PrimeConnect before payment."},200,origin);
       } catch(e) { console.error("Cart add error",e); return json({error:"Could not update cart."},500,origin); }
     }
+    const cartUpdate=path.match(/^\/api\/cart\/(\d+)$/);
+    if (cartUpdate && request.method === "PATCH") {
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      const customer=await getCustomer(request,env.DB);
+      if (!customer) return json({error:"Please login."},401,origin);
+      try {
+        const d=await request.json();
+        const quantity=Number(d.quantity);
+        if (!Number.isInteger(quantity) || quantity<1 || quantity>20) return json({error:"Quantity must be a whole number from 1 to 20."},400,origin);
+        const result=await env.DB.prepare("UPDATE cart_items SET quantity=?,updated_at=datetime('now') WHERE id=? AND customer_id=?")
+          .bind(quantity,Number(cartUpdate[1]),customer.id).run();
+        if (!result.meta.changes) return json({error:"Cart item not found."},404,origin);
+        return json({ok:true,updated:true,quantity},200,origin);
+      } catch(e) { console.error("Cart update error",e); return json({error:"Could not update cart item."},500,origin); }
+    }
     const cartDelete=path.match(/^\/api\/cart\/(\d+)$/);
     if (cartDelete && request.method === "DELETE") {
       if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
