@@ -133,7 +133,8 @@
    meta.textContent="Variant: "+(o.variant||"To confirm")+" · Quantity: "+(o.quantity||1)+" · Payment method: "+(o.payment_method||"To confirm");
    const address=document.createElement("div");address.className="muted";
    address.textContent="Delivery address: "+[o.address,o.city,o.state,o.pincode].filter(Boolean).join(", ");
-   row.append(b,p,meta,address);list.appendChild(row);
+   const view=document.createElement("button");view.className="btn alt";view.type="button";view.textContent="View item details";view.onclick=async()=>{view.disabled=true;try{const detail=await api("/api/my/orders/"+o.id+"/items");const panel=document.createElement("div");panel.className="status";if(!detail.items.length){panel.textContent="No separate item details are available for this order."; }else{detail.items.forEach(item=>{const line=document.createElement("div");line.className="item";line.textContent=item.product+" · "+(item.variant||"Variant to confirm")+" · Qty "+item.quantity+(item.sku?" · SKU "+item.sku:"")+(item.custom_name?" · Name: "+item.custom_name:"")+(item.custom_text?" · Text: "+item.custom_text:"")+(item.print_placement?" · Print: "+item.print_placement:"");panel.appendChild(line);});}row.appendChild(panel);}catch(err){alert(err.message);}finally{view.disabled=false;}};
+   row.append(b,p,meta,address,view);list.appendChild(row);
   });
  }catch(e){$("orders-list").textContent=e.message;}}
  $("profile-form").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/account/profile",{method:"PATCH",body:{full_name:$("profile-name").value,email:$("profile-email").value}});$("customer-label").textContent=d.customer.full_name+" · "+d.customer.mobile;$("profile-details").textContent="Profile · "+d.customer.full_name+" · "+d.customer.mobile+(d.customer.email?" · "+d.customer.email:"");alert("Profile updated.");}catch(err){alert(err.message)}};
