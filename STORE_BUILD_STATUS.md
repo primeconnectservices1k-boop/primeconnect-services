@@ -64,3 +64,17 @@ Product management groundwork: migration `002_admin_product_records.sql` creates
 
 
 Payment safety improvement: migration `003_payment_verification_audit.sql` adds a unique transaction-reference audit table. The Admin Panel now records a manually checked UPI/bank receipt with amount and note before marking an order Paid; direct selection of Paid in the ordinary status dropdown is blocked in the Worker. This is not an automatic payment gateway. Source-only and not yet deployed/tested.
+
+
+## Customer workstreams 1–5 — source changes on 27 December 2026
+
+The following code-only updates were committed to `main`:
+- `fa4621a`: customer profile update and current-password change APIs; password change revokes old sessions and returns a new session token.
+- `1719bde`: corrected address-management route matching and input-validation patterns.
+- `10ade65`: customer-owned cart quantity update API with server-side 1–20 validation.
+- `4cdf541`: checkout now stores a validated payment preference (UPI, Cash on Delivery or To be confirmed) without treating it as a payment.
+- `f382059`: account page profile and password forms, address edit/delete controls and default-address handling.
+- `79c0b4d`: cart quantity edit control.
+- `65e414a`: checkout payment preference selector and explicit note that it does not collect payment.
+
+These commits are source-only. No Cloudflare Worker deployment, D1 migration, GitHub Pages browser test, live payment test, file-upload storage, PhonePe gateway, or Qikink fulfilment test has been completed. The product catalogue remains restricted to the one currently verified T-shirt style; the 200–250-product catalogue expansion remains pending the verified SKU import workflow.
