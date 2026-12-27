@@ -484,8 +484,9 @@ export default {
         if (reference.length < 6) return json({error:"Enter the UPI/bank transaction reference (at least 6 characters)."},400,origin);
         if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) return json({error:"Enter a valid confirmed amount greater than zero."},400,origin);
         if (!note) return json({error:"Add a short note confirming that you checked the payment in your bank/UPI account."},400,origin);
-        const order = await env.DB.prepare("SELECT id,quantity FROM orders WHERE id=? LIMIT 1").bind(orderId).first();
+        const order = await env.DB.prepare("SELECT id,quantity,payment_status FROM orders WHERE id=? LIMIT 1").bind(orderId).first();
         if (!order) return json({error:"Order not found."},404,origin);
+        if (order.payment_status === "Paid") return json({error:"This order is already marked Paid. Do not record another receipt against it."},409,origin);
         const quantity = Math.max(1,Number(order.quantity)||1);
         const unitPrice = Math.round((amount/quantity)*100)/100;
         await env.DB.batch([
