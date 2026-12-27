@@ -247,9 +247,14 @@ document.addEventListener("DOMContentLoaded",function(){
   e.preventDefault();
   if(!form.reportValidity())return;
   var d=new FormData(form), chosen=(d.get("size")||"").split("|"), selectedFile=fileInput.files[0];
-  var button=form.querySelector(".order-submit");
+  var button=form.querySelector('button[type="submit"]');
   var status=document.getElementById("order-submit-status");
   var selectedOption=size.options[size.selectedIndex];
+  if(selectedFile){
+    var allowedTypes=["image/jpeg","image/png","image/webp","application/pdf"];
+    if(allowedTypes.indexOf(selectedFile.type)<0){status.textContent="Please upload a JPG, PNG, WEBP or PDF design file.";status.style.color="#a12b2b";return;}
+    if(selectedFile.size>10*1024*1024){status.textContent="Design file is too large. Please choose a file up to 10 MB.";status.style.color="#a12b2b";return;}
+  }
   var verifiedUnitPrice=(d.get("product")==="Male V Neck T-Shirt" && selectedOption && selectedOption.dataset.basePrice) ? Number(selectedOption.dataset.basePrice)*(1+Number(selectedOption.dataset.taxRate||0)/100)+175 : 0;
   if(!d.get("product")){
     status.textContent="Please select a product first.";
