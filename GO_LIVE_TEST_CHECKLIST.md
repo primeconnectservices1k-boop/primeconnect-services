@@ -1,0 +1,58 @@
+# PrimeConnect Store — Go-Live Checklist
+
+This checklist is for the customer account, cart, My Orders, and Admin Panel draft.
+
+## Important status
+- `worker-next.js` is draft code in GitHub. It is NOT live until it is deployed to the existing Cloudflare Worker.
+- `migrations/001_customer_accounts_cart.sql` is NOT applied until run against the existing D1 database.
+- Customer checkout currently creates an enquiry only. It does not collect payment and does not create a Qikink production order.
+- UPI ID display/copy is not payment verification. Do not mark an order Paid until the payment is independently checked.
+- COD is not automatically submitted to Qikink.
+
+## Before deployment
+1. Open Cloudflare Dashboard → Workers & Pages → D1 → `primeconnect-orders`.
+2. Take/export a database backup before changing the schema.
+3. Confirm the existing D1 binding name remains `DB`.
+4. Confirm existing Worker secrets remain configured: `ADMIN_API_KEY`, `QIKINK_CLIENT_ID`, and `QIKINK_CLIENT_SECRET`. Never paste secret values into GitHub or chat.
+
+## Apply the database migration
+Use the Cloudflare D1 migration workflow for the existing database. If using Wrangler in the project directory:
+- Check pending migrations: `npx wrangler d1 migrations list primeconnect-orders --remote`
+- Apply after reviewing the pending list: `npx wrangler d1 migrations apply primeconnect-orders --remote`
+
+The migration creates customer, session, address, cart, order-item, and customer-order-link tables. It preserves the existing `orders` table.
+
+## Deploy the Worker
+1. Open Workers & Pages → Worker `cool-tree-83c5` → Edit Code.
+2. Replace the Worker source with the reviewed `worker-next.js` contents from this repository.
+3. Keep the existing D1 binding named `DB` and all existing secrets.
+4. Deploy only after the migration has succeeded.
+5. Check `https://cool-tree-83c5.primeconnectservices1k.workers.dev/health`.
+
+## Connect and test the customer page
+1. Publish `account.html` to the same GitHub Pages site.
+2. Test account creation with a test mobile number and a password of at least 10 characters.
+3. Log out and log in again.
+4. Save an address; refresh the page and confirm it remains.
+5. Add a test item to cart; refresh and confirm it remains.
+6. Submit a test cart enquiry. Confirm the cart clears and an order number is returned.
+7. Open My Orders and confirm only that customer's order is shown.
+8. Try another customer account and confirm the first customer's order is not visible.
+
+## Admin checks
+1. Open the existing Admin Panel and authenticate with the existing admin key.
+2. Confirm the test order appears.
+3. Change order status and delivery status; refresh and confirm they persist.
+4. Verify payment status stays Pending until payment is actually checked.
+5. Do not expose the admin key in a public page, URL, or GitHub file.
+
+## Payment and production order — still separate work
+Before enabling real paid checkout, implement and test:
+- Server-side price lookup from a verified SKU catalogue.
+- A genuine payment provider integration with server-to-server payment verification/webhook.
+- A clear COD approval and fulfilment process.
+- Qikink production order creation and shipment/tracking updates.
+- Admin customer/product management UI, plus rate limiting and account recovery protections.
+
+## Release decision
+Do not start paid ads or advertise instant checkout until all customer, admin, payment, and delivery tests above pass. Until then, describe the site as an order-enquiry/customisation store, not a fully automated e-commerce checkout.
