@@ -45,6 +45,29 @@
    const details=el("div","meta");
    details.textContent="Customer: "+(o.customer_name||o.customer||"—")+" · Mobile: "+(o.mobile||"—")+"\nProduct: "+(o.product||"—")+" · Variant: "+(o.variant||"—")+"\nQty: "+(o.quantity??1)+" · Total: "+(o.total_price??"To confirm")+"\nAddress: "+[o.address,o.city,o.state,o.pincode].filter(Boolean).join(", ")+"\nPayment method: "+(o.payment_method||"—")+" · Notes: "+(o.instructions||"—");
    details.style.whiteSpace="pre-line";card.appendChild(details);
+   const itemActions=el("div","row");
+   const viewItems=el("button","btn secondary","View item details");viewItems.type="button";
+   const itemDetails=el("div","meta");itemDetails.style.whiteSpace="pre-line";itemDetails.style.marginTop="10px";
+   viewItems.addEventListener("click",async()=>{
+    viewItems.disabled=true;viewItems.textContent="Loading items…";
+    try{
+     const result=await api("/admin/orders/"+encodeURIComponent(o.id??o.order_id)+"/items");
+     const items=Array.isArray(result.items)?result.items:[];
+     itemDetails.replaceChildren();
+     if(!items.length){itemDetails.textContent="No separate item rows are recorded for this order. Older single-product orders may appear only in the order summary above.";}
+     else{
+      items.forEach((item,index)=>{
+       const line=el("div","order");
+       line.style.margin="8px 0";line.style.padding="10px";
+       line.textContent=(index+1)+". "+(item.product||"Product")+" · "+(item.variant||"—")+" · SKU: "+(item.sku||"—")+" · Qty: "+(item.quantity??"—")+" · Unit: ₹"+(item.unit_price??0)+" · Line total: ₹"+(item.line_total??0)+"\nCustom name: "+(item.custom_name||"—")+" · Text: "+(item.custom_text||"—")+" · Placement: "+(item.print_placement||"—");
+       itemDetails.appendChild(line);
+      });
+     }
+     viewItems.textContent="Refresh item details";
+    }catch(e){itemDetails.textContent="Item details unavailable: "+e.message;viewItems.textContent="Retry item details";}
+    finally{viewItems.disabled=false;}
+   });
+   itemActions.appendChild(viewItems);card.append(itemActions,itemDetails);
    const controls=el("div","grid");
    const statusSel=addSelect(controls,"Order status",orderStates,o.status||"Pending","status",o.id);
    const paymentSel=addSelect(controls,"Payment status",paymentStates,o.payment_status||"Pending","payment_status",o.id);
