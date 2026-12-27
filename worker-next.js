@@ -401,11 +401,26 @@ export default {
       try {
         const d = await request.json();
         const status = clean(d.verification_status,30);
+        const name = clean(d.product_name,160);
+        const category = clean(d.category,80);
+        const description = clean(d.description,1000);
+        const qikinkId = clean(d.qikink_product_id,80);
         const notes = clean(d.admin_notes,1000);
+        const baseCost = d.base_cost === "" || d.base_cost === null || d.base_cost === undefined ? null : Number(d.base_cost);
+        const skuCount = Number(d.sku_count);
+        const id = Number(productMatch[1]);
+        if (!Number.isInteger(id) || id < 1) return json({error:"Invalid product record ID."},400,origin);
         if (!["Draft","Needs Review","Verified","Archived"].includes(status)) return json({error:"Invalid verification status."},400,origin);
-        const result = await env.DB.prepare("UPDATE admin_products SET verification_status=?,admin_notes=?,updated_at=datetime('now') WHERE id=?")
-          .bind(status,notes,Number(productMatch[1])).run();
-        return json({ok:true,updated:result.meta.changes>0,id:Number(productMatch[1]),verification_status:status},200,origin);
+        if (name.length < 2) return json({error:"Product name must contain at least 2 characters."},400,origin);
+        if (baseCost !== null && (!Number.isFinite(baseCost) || baseCost < 0)) return json({error:"Base cost must be a valid non-negative number."},400,origin);
+        if (!Number.isInteger(skuCount) || skuCount < 0 || skuCount > 10000) return json({error:"SKU count must be a whole number from 0 to 10000."},400,origin);
+        const result = await env.DB.prepare(`
+          UPDATE admin_products
+          SET product_name=?,category=?,description=?,qikink_product_id=?,base_cost=?,sku_count=?,
+              verification_status=?,admin_notes=?,updated_at=datetime('now')
+          WHERE id=?
+        `).bind(name,category,description,qikinkId,baseCost,skuCount,status,notes,id).run();
+        return json({ok:true,updated:result.meta.changes>0,id,verification_status:status},200,origin);
       } catch (error) {
         console.error("Admin product update error",error);
         return json({error:"Could not update product record. Apply migration 002 first."},503,origin);
