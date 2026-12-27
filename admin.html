@@ -42,7 +42,7 @@
  let adminKey="";
  let currentOrders=[];
  const orderStates=["Pending","Confirmed","Processing","Shipped","Completed","Cancelled"];
- const paymentStates=["Pending","Paid","Failed","Refunded"];
+ const paymentStates=["Pending","Failed","Refunded"];
  const deliveryStates=["Pending","Processing","Shipped","Out for Delivery","Delivered","Cancelled"];
  function say(message,kind){status.textContent=message;status.className="status "+(kind||"");}
  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
@@ -89,6 +89,26 @@
    const paymentSel=addSelect(controls,"Payment status",paymentStates,o.payment_status||"Pending","payment_status",o.id);
    const deliverySel=addSelect(controls,"Delivery status",deliveryStates,o.delivery_status||"Pending","delivery_status",o.id);
    card.appendChild(controls);
+   const paymentBox=el("div","order");paymentBox.style.marginTop="12px";
+   const paymentTitle=el("strong","","Manual payment verification (only after checking your bank/UPI app)");
+   const paymentFields=el("div","grid");
+   const amountWrap=el("div"),amountLabel=el("label","","Confirmed amount (₹)"),amountInput=el("input");amountInput.type="number";amountInput.min="0.01";amountInput.step="0.01";amountInput.placeholder="Exact amount received";amountWrap.append(amountLabel,amountInput);
+   const refWrap=el("div"),refLabel=el("label","","UPI / bank transaction reference"),refInput=el("input");refInput.placeholder="UTR / transaction ID";refWrap.append(refLabel,refInput);
+   const noteWrap=el("div"),noteLabel=el("label","","Verification note"),noteInput=el("input");noteInput.placeholder="Checked received payment in bank/UPI";noteWrap.append(noteLabel,noteInput);
+   paymentFields.append(amountWrap,refWrap,noteWrap);
+   const verify=el("button","btn save","Verify received payment");verify.type="button";
+   verify.addEventListener("click",async()=>{
+    if(!confirm("Confirm you personally checked the bank/UPI account and received this exact amount?"))return;
+    verify.disabled=true;verify.textContent="Recording…";
+    try{
+     await api("/admin/orders/"+encodeURIComponent(o.id??o.order_id)+"/verify-payment",{method:"POST",body:JSON.stringify({confirmed_amount:amountInput.value,transaction_reference:refInput.value,admin_note:noteInput.value})});
+     say("Payment verification recorded for order #"+(o.id??o.order_id)+".","success");await load();
+    }catch(e){say("Payment verification failed: "+e.message,"error");verify.disabled=false;verify.textContent="Verify received payment";}
+   });
+   const history=el("button","btn secondary","View payment history");history.type="button";
+   const historyText=el("div","meta");
+   history.addEventListener("click",async()=>{history.disabled=true;try{const h=await api("/admin/orders/"+encodeURIComponent(o.id??o.order_id)+"/payment-history");historyText.replaceChildren();if(!h.history.length){historyText.textContent="No payment verification record."; }else{h.history.forEach(v=>{const line=el("div","order");line.textContent="₹"+v.confirmed_amount+" · Ref: "+v.transaction_reference+" · "+v.verified_at+" · "+v.admin_note;historyText.appendChild(line);});}}catch(e){historyText.textContent=e.message;}finally{history.disabled=false;}});
+   paymentBox.append(paymentTitle,paymentFields,verify,history,historyText);card.appendChild(paymentBox);
    const save=el("button","btn save","Save status updates");save.type="button";
    save.addEventListener("click",async()=>{
     save.disabled=true;save.textContent="Saving…";
