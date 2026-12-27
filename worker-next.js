@@ -394,6 +394,20 @@ export default {
       return json({ok:true,orders:rows.results||[]},200,origin);
     }
 
+    const myOrderItemsMatch=path.match(/^\/api\/my\/orders\/(\d+)\/items$/);
+    if (myOrderItemsMatch && request.method === "GET") {
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      const customer=await getCustomer(request,env.DB);
+      if (!customer) return json({error:"Please login."},401,origin);
+      const orderId=Number(myOrderItemsMatch[1]);
+      const owned=await env.DB.prepare("SELECT order_id FROM customer_order_links WHERE order_id=? AND customer_id=? LIMIT 1").bind(orderId,customer.id).first();
+      if (!owned) return json({error:"Order not found."},404,origin);
+      try {
+        const rows=await env.DB.prepare("SELECT product,variant,sku,quantity,unit_price,line_total,custom_name,custom_text,print_placement FROM order_items WHERE order_id=? ORDER BY id").bind(orderId).all();
+        return json({ok:true,orderId,items:rows.results||[]},200,origin);
+      } catch(e) { console.error("Customer order items error",e); return json({error:"Could not load order items."},500,origin); }
+    }
+
     if (path === "/api/orders" && request.method === "POST") {
       if (!env.DB) {
         return json({ error: "Database binding DB missing" }, 503, origin);
