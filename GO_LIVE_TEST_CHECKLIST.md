@@ -4,7 +4,7 @@ This checklist is for the customer account, cart, My Orders, and Admin Panel dra
 
 ## Important status
 - `worker-next.js` is draft code in GitHub. It is NOT live until it is deployed to the existing Cloudflare Worker.
-- `migrations/001_customer_accounts_cart.sql` is NOT applied until run against the existing D1 database.
+- Migrations `001_customer_accounts_cart.sql`, `002_admin_product_records.sql`, and `003_payment_verification_audit.sql` are NOT applied until run against the existing D1 database.
 - Customer checkout currently creates an enquiry only. It does not collect payment and does not create a Qikink production order.
 - UPI ID display/copy is not payment verification. Do not mark an order Paid until the payment is independently checked.
 - COD is not automatically submitted to Qikink.
@@ -20,7 +20,7 @@ Use the Cloudflare D1 migration workflow for the existing database. If using Wra
 - Check pending migrations: `npx wrangler d1 migrations list primeconnect-orders --remote`
 - Apply after reviewing the pending list: `npx wrangler d1 migrations apply primeconnect-orders --remote`
 
-The migration creates customer, session, address, cart, order-item, and customer-order-link tables. It preserves the existing `orders` table.
+Apply all three migrations in numeric order to the same existing D1 database: `001_customer_accounts_cart.sql` creates customer, session, address, cart, order-item and customer-order-link tables; `002_admin_product_records.sql` creates the private admin product-research table; `003_payment_verification_audit.sql` creates the manual payment-verification audit table. They preserve the existing `orders` table. If using Wrangler's migration workflow, confirm all three files are in the configured migrations directory and inspect the pending list before applying.
 
 ## Deploy the Worker
 1. Open Workers & Pages → Worker `cool-tree-83c5` → Edit Code.
@@ -43,7 +43,7 @@ The migration creates customer, session, address, cart, order-item, and customer
 1. Open the existing Admin Panel and authenticate with the existing admin key.
 2. Confirm the test order appears.
 3. Change order status and delivery status; refresh and confirm they persist.
-4. Verify payment status stays Pending until payment is actually checked.
+4. Verify payment status stays Pending until payment is actually checked.\n5. Open an order's payment history and confirm it shows no records before verification.\n6. For a small test payment only, independently confirm the receipt in the bank/UPI account, then enter the exact amount, transaction reference and verification note in Admin. Confirm the order becomes Paid and the audit history is visible. Never test this using a fabricated UTR or an unreceived payment.
 5. Do not expose the admin key in a public page, URL, or GitHub file.
 
 ## Payment and production order — still separate work
@@ -52,7 +52,7 @@ Before enabling real paid checkout, implement and test:
 - A genuine payment provider integration with server-to-server payment verification/webhook. The current admin UTR entry is a manual audit step only.
 - A clear COD approval and fulfilment process.
 - Qikink production order creation and shipment/tracking updates.
-- Admin customer/product management UI, plus rate limiting and account recovery protections.
+- Admin customer/product management UI, plus rate limiting and account recovery protections. The current private product screen is research-only; it does not publish products or set checkout prices.
 
 ## Release decision
 Do not start paid ads or advertise instant checkout until all customer, admin, payment, and delivery tests above pass. Until then, describe the site as an order-enquiry/customisation store, not a fully automated e-commerce checkout.
