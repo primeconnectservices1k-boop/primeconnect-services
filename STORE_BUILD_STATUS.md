@@ -43,9 +43,10 @@ Recent source-only fixes: `account.html` now has a selected saved-address contro
 
 1. Export/backup the existing D1 database.
 2. Apply `migrations/001_customer_accounts_cart.sql` to the existing D1 database bound as `DB`.
-3. Review `worker-next.js`, then deploy it to the existing Worker while retaining the same D1 binding and existing secret/variable names.
-4. Verify `/health`, signup, login, add/remove cart item, address save, cart checkout enquiry, My Orders and existing Admin Panel.
-5. Only after those tests, add verified catalogue pricing on the server, payment verification, and Qikink order submission/tracking.
+3. Apply `migrations/002_admin_product_records.sql` to the same D1 database.
+4. Review `worker-next.js`, then deploy it to the existing Worker while retaining the same D1 binding and existing secret/variable names.
+5. Verify `/health`, signup, login, add/remove cart item, address save, cart checkout enquiry, My Orders, admin order/customer views, order item details and private product records.
+6. Only after those tests, add verified catalogue pricing on the server, payment verification, and Qikink order submission/tracking.
 
 ## Safety notes
 
