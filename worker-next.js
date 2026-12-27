@@ -385,6 +385,27 @@ export default {
       }
     }
 
+    // Admin-only order line items. Older orders may legitimately have no order_items rows.
+    const itemsMatch = path.match(/^\/admin\/orders\/(\d+)\/items$/);
+    if (itemsMatch && request.method === "GET") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const orderId = Number(itemsMatch[1]);
+        const result = await env.DB.prepare(`
+          SELECT id,order_id,product,variant,sku,quantity,unit_price,line_total,
+                 custom_name,custom_text,print_placement,design_file,created_at
+          FROM order_items
+          WHERE order_id=?
+          ORDER BY id ASC
+        `).bind(orderId).all();
+        return json({ ok:true, orderId, items:result.results || [] },200,origin);
+      } catch (error) {
+        console.error("Admin order items error",error);
+        return json({ error:"Item details are not available. Confirm migration 001 has been applied." },503,origin);
+      }
+    }
+
     const match = path.match(/^\/admin\/orders\/(\d+)$/);
     if (match && request.method === "PATCH") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
