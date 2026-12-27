@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Account | PrimeConnect Studio</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f8f8;color:#123448;font-family:Arial,sans-serif}.top{padding:22px 6%;background:#062f49;color:white;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.top a{color:#80e2d8;text-decoration:none;font-weight:bold}.wrap{max-width:1050px;margin:34px auto;padding:0 18px}.panel{background:white;border:1px solid #dbe8e9;border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 12px 35px #143b4b0a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-size:13px;font-weight:bold;margin:0 0 7px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #cbdadd;border-radius:9px;font:inherit}.field.full{grid-column:1/-1}.btn{border:0;border-radius:9px;padding:13px 18px;background:#087f87;color:white;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}.btn.alt{background:#e7f1f3;color:#075b70}.muted{color:#637982;font-size:13px;line-height:1.6}.status{padding:12px;border-radius:9px;background:#eef5f6;color:#45616b;margin:12px 0}.status.error{background:#fff0ef;color:#9a2f2b}.status.good{background:#eaf8ef;color:#17623b}.hidden{display:none!important}.item{padding:14px 0;border-bottom:1px solid #e4eeee}.item:last-child{border:0}.item strong{display:block;margin-bottom:5px}.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.pill{font-size:12px;padding:5px 9px;background:#edf5f6;border-radius:20px}@media(max-width:650px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div><strong>PrimeConnect Studio</strong><div class="muted" style="color:#d4e8eb">Your account · Cart · Orders</div></div><a href="pod.html">← Back to Store</a></header>
+<main class="wrap">
+<section class="panel" id="auth-panel">
+<h1 style="margin-top:0">Welcome to PrimeConnect</h1>
+<p class="muted">Create an account or login using your 10-digit mobile number. Password must be at least 10 characters.</p>
+<div class="row"><button class="btn" id="show-login">Login</button><button class="btn alt" id="show-signup">Create account</button></div>
+<form id="auth-form" class="grid" style="margin-top:18px">
+<div class="field full hidden" id="name-wrap"><label for="full-name">Full name</label><input id="full-name" autocomplete="name"></div>
+<div class="field"><label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" required></div>
+<div class="field hidden" id="email-wrap"><label for="email">Email (optional)</label><input id="email" type="email"></div>
+<div class="field full"><label for="password">Password</label><input id="password" type="password" minlength="10" maxlength="128" required></div>
+<div class="field full"><button class="btn" type="submit" id="auth-submit">Login</button></div>
+</form>
+<div class="status" id="auth-status" role="status">Please login or create your account.</div>
+</section>
+
+<section class="panel hidden" id="account-panel">
+<div class="row"><div><h1 style="margin:0">My Account</h1><p class="muted" id="customer-label"></p></div><button class="btn alt" id="logout">Logout</button></div>
+<div class="row"><h2>My Cart</h2><button class="btn alt" id="refresh-cart">Refresh cart</button></div>
+<div id="cart-list" class="muted">Your cart is empty.</div>
+<h3>Add a product enquiry to cart</h3>
+<p class="muted">Add the product name and chosen variant. Prices are not taken from the browser; PrimeConnect confirms availability and final price before payment.</p>
+<form id="cart-form" class="grid">
+<div class="field"><label>Product name</label><input id="cart-product" required maxlength="120" placeholder="Example: Custom T-shirt"></div>
+<div class="field"><label>Variant / size / colour</label><input id="cart-variant" maxlength="100" placeholder="Example: Black / M"></div>
+<div class="field"><label>SKU (if known)</label><input id="cart-sku" maxlength="100"></div>
+<div class="field"><label>Quantity</label><input id="cart-qty" type="number" min="1" max="20" value="1" required></div>
+<div class="field"><label>Custom name</label><input id="cart-name" maxlength="100"></div>
+<div class="field"><label>Print placement</label><input id="cart-placement" maxlength="60" placeholder="Front / Back"></div>
+<div class="field full"><label>Custom text / design notes</label><textarea id="cart-text" rows="2" maxlength="300"></textarea></div>
+<div class="field full"><button class="btn" type="submit">Add to cart</button></div>
+</form>
+<h2>Delivery address</h2>
+<form id="address-form" class="grid">
+<div class="field"><label>Recipient name</label><input id="addr-name" required></div>
+<div class="field"><label>Mobile</label><input id="addr-mobile" required maxlength="10" inputmode="numeric"></div>
+<div class="field full"><label>Address</label><textarea id="addr-line" rows="2" required></textarea></div>
+<div class="field"><label>City</label><input id="addr-city" required></div>
+<div class="field"><label>State</label><input id="addr-state" required></div>
+<div class="field"><label>PIN code</label><input id="addr-pin" required maxlength="6" inputmode="numeric"></div>
+<div class="field full"><button class="btn" type="submit">Save address</button></div>
+</form>
+<div id="address-list" class="muted"></div>
+<button class="btn" id="checkout">Submit cart enquiry</button>
+<p class="muted">This submits an enquiry only. No payment is collected and no Qikink production order is created automatically.</p>
+<h2>My Orders</h2><button class="btn alt" id="refresh-orders">Refresh orders</button>
+<div id="orders-list" class="muted">No orders loaded yet.</div>
+</section>
+</main>
+<script>
+(function(){
+ const API="https://cool-tree-83c5.primeconnectservices1k.workers.dev";
+ let mode="login",token=sessionStorage.getItem("pc_customer_token")||"",addresses=[];
+ const $=id=>document.getElementById(id);
+ function status(id,msg,kind){$(id).textContent=msg;$(id).className="status "+(kind||"");}
+ async function api(path,opts={}){
+  const headers={"Content-Type":"application/json"};
+  if(token)headers.Authorization="Bearer "+token;
+  const res=await fetch(API+path,{method:opts.method||"GET",headers,body:opts.body?JSON.stringify(opts.body):undefined});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"Request failed");
+  return data;
+ }
+ function setMode(next){mode=next;$("name-wrap").classList.toggle("hidden",mode!=="signup");$("email-wrap").classList.toggle("hidden",mode!=="signup");$("auth-submit").textContent=mode==="signup"?"Create account":"Login";status("auth-status",mode==="signup"?"Enter your details to create an account.":"Enter your mobile number and password.");}
+ $("show-login").onclick=()=>setMode("login");$("show-signup").onclick=()=>setMode("signup");
+ $("auth-form").onsubmit=async e=>{
+  e.preventDefault();$("auth-submit").disabled=true;
+  try{
+   const body={mobile:$("mobile").value.trim(),password:$("password").value};
+   if(mode==="signup"){body.full_name=$("full-name").value.trim();body.email=$("email").value.trim();}
+   const data=await api(mode==="signup"?"/api/auth/signup":"/api/auth/login",{method:"POST",body});
+   token=data.token;sessionStorage.setItem("pc_customer_token",token);await showAccount(data.customer);
+  }catch(err){status("auth-status",err.message,"error");}
+  finally{$("auth-submit").disabled=false;}
+ };
+ async function showAccount(customer){
+  $("auth-panel").classList.add("hidden");$("account-panel").classList.remove("hidden");
+  $("customer-label").textContent=customer.full_name+" · "+customer.mobile;
+  await Promise.all([loadCart(),loadAddresses(),loadOrders()]);
+ }
+ async function loadCart(){
+  try{const d=await api("/api/cart");const list=$("cart-list");list.replaceChildren();
+   if(!d.items.length){list.textContent="Your cart is empty.";return;}
+   d.items.forEach(x=>{const row=document.createElement("div");row.className="item";const title=document.createElement("strong");title.textContent=x.product_name;const detail=document.createElement("span");detail.className="muted";detail.textContent=(x.variant||"Variant to confirm")+" · Qty "+x.quantity+" · Price to confirm";const del=document.createElement("button");del.className="btn alt";del.textContent="Remove";del.onclick=async()=>{try{await api("/api/cart/"+x.id,{method:"DELETE"});await loadCart();}catch(e){alert(e.message)}};row.append(title,detail,del);list.appendChild(row);});
+  }catch(e){$("cart-list").textContent=e.message;}
+ }
+ $("cart-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/cart",{method:"POST",body:{product_key:$("cart-product").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-"),product_name:$("cart-product").value,variant:$("cart-variant").value,sku:$("cart-sku").value,quantity:Number($("cart-qty").value),custom_name:$("cart-name").value,custom_text:$("cart-text").value,print_placement:$("cart-placement").value}});e.target.reset();$("cart-qty").value=1;await loadCart();alert("Added to cart.");}catch(err){alert(err.message)}};
+ async function loadAddresses(){try{const d=await api("/api/account/addresses");addresses=d.addresses||[];$("address-list").textContent=addresses.length?addresses.map(a=>a.recipient_name+" · "+a.address+", "+a.city+", "+a.state+" - "+a.pincode).join(" | "):"No saved address yet.";}catch(e){$("address-list").textContent=e.message;}}
+ $("address-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/account/addresses",{method:"POST",body:{recipient_name:$("addr-name").value,mobile:$("addr-mobile").value,address:$("addr-line").value,city:$("addr-city").value,state:$("addr-state").value,pincode:$("addr-pin").value}});await loadAddresses();alert("Address saved.");}catch(err){alert(err.message)}};
+ $("checkout").onclick=async()=>{if(!addresses.length){alert("Please save a delivery address first.");return;}const a=addresses[0];try{const d=await api("/api/cart/checkout",{method:"POST",body:a});alert(d.message+" Order #"+d.orderId);await Promise.all([loadCart(),loadOrders()]);}catch(e){alert(e.message)}};
+ async function loadOrders(){try{const d=await api("/api/my/orders");const list=$("orders-list");list.replaceChildren();if(!d.orders.length){list.textContent="No orders yet.";return;}d.orders.forEach(o=>{const row=document.createElement("div");row.className="item";const b=document.createElement("strong");b.textContent="Order #"+o.id+" · "+o.product;const p=document.createElement("span");p.className="muted";p.textContent="Status: "+o.status+" · Payment: "+o.payment_status+" · Delivery: "+o.delivery_status+" · Final price to confirm";row.append(b,p);list.appendChild(row);});}catch(e){$("orders-list").textContent=e.message;}}
+ $("refresh-cart").onclick=loadCart;$("refresh-orders").onclick=loadOrders;
+ $("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch(e){}token="";sessionStorage.removeItem("pc_customer_token");$("account-panel").classList.add("hidden");$("auth-panel").classList.remove("hidden");status("auth-status","You have been logged out.");};
+ if(token){api("/api/auth/me").then(d=>showAccount(d.customer)).catch(()=>{token="";sessionStorage.removeItem("pc_customer_token");});}
+})();
+</script>
+</body></html>
