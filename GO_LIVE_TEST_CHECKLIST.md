@@ -78,3 +78,5 @@ Do not start paid ads or advertise instant checkout until all customer, admin, p
 
 
 Latest security addition: `migrations/004_login_rate_limits.sql` and the Worker login handler now limit repeated failed login attempts by a hashed IP/mobile pair (five failures trigger a 15-minute lock). Apply migration 004 before deploying this Worker revision. This control is source-only and still requires live verification.
+
+- [ ] In My Orders, expand each order's item details; verify the endpoint only returns items for the authenticated customer's own order.
