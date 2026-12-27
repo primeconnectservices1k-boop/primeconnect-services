@@ -26,7 +26,7 @@
 </section>
 
 <section class="panel hidden" id="account-panel">
-<div class="row"><div><h1 style="margin:0">My Account</h1><p class="muted" id="customer-label"></p></div><button class="btn alt" id="logout">Logout</button></div>
+<div class="row"><div><h1 style="margin:0">My Account</h1><p class="muted" id="customer-label"></p><div class="muted" id="profile-details" aria-live="polite">Profile details load after login.</div></div><button class="btn alt" id="logout">Logout</button></div>
 <div class="row"><h2>My Cart</h2><button class="btn alt" id="refresh-cart">Refresh cart</button></div>
 <div id="cart-list" class="muted">Your cart is empty.</div>
 <h3>Add a product enquiry to cart</h3>
@@ -101,6 +101,7 @@
  async function showAccount(customer){
   $("auth-panel").classList.add("hidden");$("account-panel").classList.remove("hidden");
   $("customer-label").textContent=customer.full_name+" · "+customer.mobile;
+  $("profile-details").textContent="Profile · "+customer.full_name+" · "+customer.mobile+(customer.email?" · "+customer.email:"");
   await Promise.all([loadCart(),loadAddresses(),loadOrders()]);
  }
  async function loadCart(){
