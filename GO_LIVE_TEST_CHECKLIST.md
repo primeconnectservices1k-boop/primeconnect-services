@@ -4,7 +4,7 @@ This checklist is for the customer account, cart, My Orders, and Admin Panel dra
 
 ## Important status
 - `worker-next.js` is draft code in GitHub. It is NOT live until it is deployed to the existing Cloudflare Worker.
-- Migrations `001_customer_accounts_cart.sql`, `002_admin_product_records.sql`, and `003_payment_verification_audit.sql` are NOT applied until run against the existing D1 database.
+- Migrations `001_customer_accounts_cart.sql`, `002_admin_product_records.sql`, and `003_payment_verification_audit.sql`, and `004_login_rate_limits.sql` are NOT applied until run against the existing D1 database.
 - Customer checkout currently creates an enquiry only. It does not collect payment and does not create a Qikink production order.
 - UPI ID display/copy is not payment verification. Do not mark an order Paid until the payment is independently checked.
 - COD is not automatically submitted to Qikink.
@@ -20,7 +20,7 @@ Use the Cloudflare D1 migration workflow for the existing database. If using Wra
 - Check pending migrations: `npx wrangler d1 migrations list primeconnect-orders --remote`
 - Apply after reviewing the pending list: `npx wrangler d1 migrations apply primeconnect-orders --remote`
 
-Apply all three migrations in numeric order to the same existing D1 database: `001_customer_accounts_cart.sql` creates customer, session, address, cart, order-item and customer-order-link tables; `002_admin_product_records.sql` creates the private admin product-research table; `003_payment_verification_audit.sql` creates the manual payment-verification audit table. They preserve the existing `orders` table. If using Wrangler's migration workflow, confirm all three files are in the configured migrations directory and inspect the pending list before applying.
+Apply all four migrations in numeric order to the same existing D1 database: `001_customer_accounts_cart.sql` creates customer, session, address, cart, order-item and customer-order-link tables; `002_admin_product_records.sql` creates the private admin product-research table; `003_payment_verification_audit.sql` creates the manual payment-verification audit table; `004_login_rate_limits.sql` creates the customer login rate-limit table. They preserve the existing `orders` table. If using Wrangler's migration workflow, confirm all three files are in the configured migrations directory and inspect the pending list before applying.
 
 ## Deploy the Worker
 1. Open Workers & Pages → Worker `cool-tree-83c5` → Edit Code.
@@ -62,6 +62,7 @@ Do not start paid ads or advertise instant checkout until all customer, admin, p
 - [ ] Test profile name/email update through `PATCH /api/account/profile`.
 - [ ] Test password change with correct current password; verify the previous sessions are revoked and the current browser receives a fresh token.
 - [ ] Test incorrect current password and invalid email rejection.
+- [ ] Test repeated failed logins; after five failures from the same IP/mobile pair, login should be temporarily blocked for 15 minutes.
 - [ ] Test address edit/delete with the owning customer; verify another customer's address ID cannot be changed or deleted.
 - [ ] Test default-address selection and automatic default reassignment when a default address is deleted.
 - [ ] Test cart quantity update for 1–20 and rejection of zero, negative, fractional and above-20 quantities.
@@ -74,3 +75,6 @@ Do not start paid ads or advertise instant checkout until all customer, admin, p
 - Product prices are still enquiry-only; ₹175 is a provisional allowance, not a verified delivery/printing quote or guaranteed profit.
 - PhonePe payment gateway/webhook and automated payment confirmation are not implemented. The UPI/COD field records a preference only.
 - Actual Qikink production order creation and tracking are not implemented.
+
+
+Latest security addition: `migrations/004_login_rate_limits.sql` and the Worker login handler now limit repeated failed login attempts by a hashed IP/mobile pair (five failures trigger a 15-minute lock). Apply migration 004 before deploying this Worker revision. This control is source-only and still requires live verification.
