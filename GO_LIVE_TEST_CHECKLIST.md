@@ -56,3 +56,21 @@ Before enabling real paid checkout, implement and test:
 
 ## Release decision
 Do not start paid ads or advertise instant checkout until all customer, admin, payment, and delivery tests above pass. Until then, describe the site as an order-enquiry/customisation store, not a fully automated e-commerce checkout.
+
+
+## Customer account and cart additions — source-only
+- [ ] Test profile name/email update through `PATCH /api/account/profile`.
+- [ ] Test password change with correct current password; verify the previous sessions are revoked and the current browser receives a fresh token.
+- [ ] Test incorrect current password and invalid email rejection.
+- [ ] Test address edit/delete with the owning customer; verify another customer's address ID cannot be changed or deleted.
+- [ ] Test default-address selection and automatic default reassignment when a default address is deleted.
+- [ ] Test cart quantity update for 1–20 and rejection of zero, negative, fractional and above-20 quantities.
+- [ ] Test checkout saves the selected payment preference (UPI / Cash on Delivery / To be confirmed) without collecting money. This preference is not proof of payment or COD serviceability.
+- [ ] Verify all new routes after deploying the latest `worker-next.js` and publishing the latest `account.html`.
+
+## Still not complete for full automated checkout
+- Password recovery by OTP/email is not implemented; it requires a verified SMS/email delivery provider and abuse protection. Customers can change a password only while logged in and after entering the current password.
+- Customer-uploaded artwork is previewed locally in the browser, but the file is not uploaded or stored by the server. A secure object-storage binding and upload limits are required.
+- Product prices are still enquiry-only; ₹175 is a provisional allowance, not a verified delivery/printing quote or guaranteed profit.
+- PhonePe payment gateway/webhook and automated payment confirmation are not implemented. The UPI/COD field records a preference only.
+- Actual Qikink production order creation and tracking are not implemented.
