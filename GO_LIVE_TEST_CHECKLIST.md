@@ -52,7 +52,7 @@ Before enabling real paid checkout, implement and test:
 - A genuine payment provider integration with server-to-server payment verification/webhook. The current admin UTR entry is a manual audit step only.
 - A clear COD approval and fulfilment process.
 - Qikink production order creation and shipment/tracking updates.
-- Admin customer/product management UI, plus rate limiting and account recovery protections. The current private product screen is research-only; it does not publish products or set checkout prices.
+- Admin customer/product management UI, plus rate limiting and account recovery protections. The private product screen can edit research fields and verification status, but it does not publish products or set checkout prices.
 
 ## Release decision
 Do not start paid ads or advertise instant checkout until all customer, admin, payment, and delivery tests above pass. Until then, describe the site as an order-enquiry/customisation store, not a fully automated e-commerce checkout.
