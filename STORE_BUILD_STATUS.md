@@ -1,3 +1,12 @@
+## Reference-matched storefront homepage — 27 December 2026
+
+- Rebuilt `index.html` as the customer-facing custom-print storefront based on the owner's supplied reference: navy announcement strip, PrimeConnect wordmark, product search, customer account/cart links, category navigation, blue custom-print hero, eight category tiles, six popular product cards, service-benefit strip and branded footer.
+- Added responsive layouts for mobile and desktop and working client-side search across the visible product cards.
+- Product links route into the existing POD collection/customisation page or customer account. The homepage does not pretend that an enquiry-only item can be purchased directly.
+- Removed unverified discount/free-shipping/payment claims. The T-shirt amount is labelled indicative; all other products remain price-on-request. Shipping and final price are confirmed before order.
+- Commits: `80ea537` (storefront homepage), `4b7f0ee` (category image URL fix), `96d1ebc` (pricing and order-term clarity).
+- Source-only status: GitHub commits are saved. GitHub Pages publication, image loading, responsive browser review and live click-through testing have not yet been verified.
+
 # PrimeConnect Store Build Status
 
 Updated: 27 December 2026 (homepage customer-navigation pass)
