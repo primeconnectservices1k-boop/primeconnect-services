@@ -315,6 +315,8 @@ export default {
         const recipient=clean(d.recipient_name || customer.full_name,100);
         const mobile=clean(d.mobile || customer.mobile,20).replace(/\s+/g,"");
         const address=clean(d.address,300), city=clean(d.city,80), state=clean(d.state,80), pin=clean(d.pincode,6);
+        const paymentChoice=clean(d.payment_method,40) || "To be confirmed";
+        if (!["UPI","Cash on Delivery","To be confirmed"].includes(paymentChoice)) return json({error:"Choose UPI, Cash on Delivery or leave payment to be confirmed."},400,origin);
         if (!recipient || !/^\d{10}$/.test(mobile) || !address || !city || !state || !/^\d{6}$/.test(pin)) {
           return json({error:"Complete a valid delivery address before checkout."},400,origin);
         }
@@ -336,8 +338,8 @@ export default {
           recipient,mobile,address,city,state,pin,productSummary,
           items.length===1 ? (first.variant || "") : "MULTI",
           first.custom_name || "",first.custom_text || "",first.print_placement || "",
-          first.design_file || "", "To be confirmed",
-          "CART ENQUIRY ONLY: confirm product availability, exact variants, printing, shipping and final price before payment. No payment collected.",
+          first.design_file || "", paymentChoice,
+          "CART ENQUIRY ONLY: payment preference is not a payment. Confirm product availability, exact variants, printing, shipping and final price before collecting any payment.",
           totalQty,0,0,"Pending","Pending"
         ).run();
         const orderId=insert.meta.last_row_id;
