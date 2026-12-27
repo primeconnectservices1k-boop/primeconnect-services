@@ -4,17 +4,19 @@ Updated: 27 December 2026
 
 This file distinguishes saved source code from features that have been deployed and tested.
 
-## Seven requested workstreams
+## Seven requested workstreams (owner's exact scope)
 
 | # | Workstream | Current status |
 |---|---|---|
-| 1 | Qikink product catalogue | One verified product is currently in `qikink-catalog.json`: Male V Neck T-Shirt, 36 size/colour SKU variants. Other catalogue cards are enquiry-only until exact SKU, price and fulfilment data are verified. Public catalogue research examples are in `qikink-public-research.json`, explicitly marked research-only and not for checkout. |
-| 2 | Customer signup/login/profile | Draft Worker API in `worker-next.js` provides signup, login, session, profile lookup and saved-address routes. Account interface is in `account.html`. Not deployed or end-to-end tested. |
-| 3 | Multi-product cart/checkout | Draft authenticated cart routes and enquiry-only checkout are in `worker-next.js`; cart table is included in the D1 migration. Account interface has cart and checkout enquiry controls. Not deployed or tested. |
-| 4 | Personalisation/design preview | Existing POD page has text/design preview and a local image preview. This is not a Qikink production mockup and uploaded image bytes are not stored in the backend. |
-| 5 | Payment | UPI information and payment choices are displayed by the store. No payment gateway verification or automated reconciliation is implemented. Cart checkout is enquiry-only and does not collect payment. |
-| 6 | My Orders/Admin | Existing Admin Panel remains in `admin.html`. Draft customer-owned My Orders endpoint and account view are included in the new Worker/account files. Needs deployment and testing. |
-| 7 | Qikink order creation/tracking | Sandbox token authentication test exists. Actual Qikink order submission, webhook/status sync and production tracking are not implemented. |
+| 1 | Store Home — all products, categories, search, offers and prices | `pod.html` has the premium storefront, category filters, search and collection cards. Only Male V Neck T-shirt has a verified 36-variant catalogue entry. Other items are enquiry-only; the full 200–250 verified products, live offers and final prices are not ready. |
+| 2 | Customer Account — sign up, sign in, profile, saved address and My Orders | Draft UI is in `account.html`; draft Worker routes are in `worker-next.js`; D1 schema is in the migration. Customer profile lookup, signup/login and saved addresses are coded but not deployed or end-to-end tested. |
+| 3 | Product Customisation — product, size, colour, name/design and T-shirt preview | The POD enquiry form supports product choice, verified T-shirt colour/size options, custom name/text/placement and a local image preview. It is not a production mockup; image bytes are not uploaded/stored, and other products remain enquiry-only. |
+| 4 | Cart & Checkout — quantity, auto price, address, delivery and order summary | Draft authenticated cart and enquiry-checkout API exist. Account page now shows cart item/quantity summary and lets the customer choose a saved delivery address. It deliberately does not calculate a payable total yet: server-side SKU pricing, printing/shipping and serviceability are not verified. Enquiry checkout only; not deployed/tested. |
+| 5 | Payment — PhonePe UPI QR, UPI app and COD with separate confirmation | UPI details/copy and payment choice UI exist. No verified PhonePe gateway/webhook, QR payment reconciliation or COD fulfilment integration is implemented. Do not collect payment through the current draft checkout. |
+| 6 | My Orders — customer sees Order ID, payment status and delivery status | Draft customer-owned orders API and account view exist in `worker-next.js` and `account.html`. Requires migration, deployment and cross-account access testing. |
+| 7 | Admin Panel — orders, customers, payments, statuses and product management | Existing `admin.html` handles orders/status updates; draft Worker supports admin order listing/status updates. Full customer/payment/product management and end-to-end integration remain incomplete. |
+
+Recent source-only fixes: `account.html` now has a selected saved-address control and cart quantity summary; `worker-next.js` had a literal escaped newline corrected. Both are committed to GitHub, not deployed.
 
 ## Qikink catalogue/API verification — 27 December 2026
 
