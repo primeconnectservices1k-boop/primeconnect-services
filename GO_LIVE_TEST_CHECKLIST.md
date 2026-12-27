@@ -49,7 +49,7 @@ The migration creates customer, session, address, cart, order-item, and customer
 ## Payment and production order — still separate work
 Before enabling real paid checkout, implement and test:
 - Server-side price lookup from a verified SKU catalogue.
-- A genuine payment provider integration with server-to-server payment verification/webhook.
+- A genuine payment provider integration with server-to-server payment verification/webhook. The current admin UTR entry is a manual audit step only.
 - A clear COD approval and fulfilment process.
 - Qikink production order creation and shipment/tracking updates.
 - Admin customer/product management UI, plus rate limiting and account recovery protections.
