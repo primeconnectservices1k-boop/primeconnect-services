@@ -43,7 +43,7 @@ Apply all three migrations in numeric order to the same existing D1 database: `0
 1. Open the existing Admin Panel and authenticate with the existing admin key.
 2. Confirm the test order appears.
 3. Change order status and delivery status; refresh and confirm they persist.
-4. Verify payment status stays Pending until payment is actually checked.\n5. Open an order's payment history and confirm it shows no records before verification.\n6. For a small test payment only, independently confirm the receipt in the bank/UPI account, then enter the exact amount, transaction reference and verification note in Admin. Confirm the order becomes Paid and the audit history is visible. Never test this using a fabricated UTR or an unreceived payment.
+4. Verify payment status stays Pending until payment is actually checked.\n5. Open an order's payment history and confirm it shows no records before verification.\n6. For a small test payment only, independently confirm the receipt in the bank/UPI account, then enter the exact amount, transaction reference and verification note in Admin. Confirm the order becomes Paid and the audit history is visible. Never test this using a fabricated UTR or an unreceived payment.\n7. Try the verification action again on that already-Paid test order; it must be rejected and must not overwrite the amount or add another receipt.
 5. Do not expose the admin key in a public page, URL, or GitHub file.
 
 ## Payment and production order — still separate work
