@@ -156,6 +156,46 @@ export default {
       return json({ok:true},200,origin);
     }
 
+    // Customer profile editing. Mobile remains the verified login identifier.
+    if (path === "/api/account/profile" && request.method === "PATCH") {
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      const customer = await getCustomer(request,env.DB);
+      if (!customer) return json({error:"Please login."},401,origin);
+      try {
+        const d = await request.json();
+        const name = clean(d.full_name,100);
+        const email = clean(d.email,160).toLowerCase();
+        if (name.length < 2) return json({error:"Name must contain at least 2 characters."},400,origin);
+        if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"Enter a valid email address."},400,origin);
+        await env.DB.prepare("UPDATE customers SET full_name=?,email=?,updated_at=datetime('now') WHERE id=?")
+          .bind(name,email || null,customer.id).run();
+        return json({ok:true,customer:{id:customer.id,full_name:name,mobile:customer.mobile,email:email || null}},200,origin);
+      } catch(e) { console.error("Profile update error",e); return json({error:"Could not update profile."},500,origin); }
+    }
+
+    // Change password only after verifying the current password; revoke old sessions.
+    if (path === "/api/auth/change-password" && request.method === "POST") {
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      const customer = await getCustomer(request,env.DB);
+      if (!customer) return json({error:"Please login."},401,origin);
+      try {
+        const d = await request.json();
+        const currentPassword = String(d.current_password || "");
+        const nextPassword = String(d.new_password || "");
+        if (nextPassword.length < 10 || nextPassword.length > 128) return json({error:"New password must be 10 to 128 characters."},400,origin);
+        const row = await env.DB.prepare("SELECT password_salt,password_hash FROM customers WHERE id=? LIMIT 1").bind(customer.id).first();
+        if (!row || currentPassword.length > 128 || await passwordHash(currentPassword,row.password_salt) !== row.password_hash) return json({error:"Current password is incorrect."},401,origin);
+        const salt = randomHex(16);
+        const hash = await passwordHash(nextPassword,salt);
+        await env.DB.batch([
+          env.DB.prepare("UPDATE customers SET password_salt=?,password_hash=?,updated_at=datetime('now') WHERE id=?").bind(salt,hash,customer.id),
+          env.DB.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id)
+        ]);
+        const token = await issueSession(env.DB,customer.id);
+        return json({ok:true,token,message:"Password changed. Other sessions have been signed out."},200,origin);
+      } catch(e) { console.error("Password change error",e); return json({error:"Could not change password."},500,origin); }
+    }
+
     // Saved addresses.
     if (path === "/api/account/addresses" && request.method === "GET") {
       if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
@@ -180,6 +220,35 @@ export default {
           .bind(customer.id,clean(d.label,30)||"Home",recipient,mobile,address,city,state,pin,isDefault).run();
         return json({ok:true,addressId:result.meta.last_row_id},201,origin);
       } catch(e) { console.error("Address save error",e); return json({error:"Could not save address."},500,origin); }
+    }
+
+    const addressMatch = path.match(/^\\/api\\/account\\/addresses\\/(\\d+)$/);
+    if (addressMatch && (request.method === "PATCH" || request.method === "DELETE")) {
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      const customer = await getCustomer(request,env.DB);
+      if (!customer) return json({error:"Please login."},401,origin);
+      const addressId = Number(addressMatch[1]);
+      const existing = await env.DB.prepare("SELECT id,is_default FROM customer_addresses WHERE id=? AND customer_id=? LIMIT 1").bind(addressId,customer.id).first();
+      if (!existing) return json({error:"Address not found."},404,origin);
+      try {
+        if (request.method === "DELETE") {
+          await env.DB.prepare("DELETE FROM customer_addresses WHERE id=? AND customer_id=?").bind(addressId,customer.id).run();
+          if (existing.is_default) {
+            const next = await env.DB.prepare("SELECT id FROM customer_addresses WHERE customer_id=? ORDER BY id DESC LIMIT 1").bind(customer.id).first();
+            if (next) await env.DB.prepare("UPDATE customer_addresses SET is_default=1,updated_at=datetime('now') WHERE id=? AND customer_id=?").bind(next.id,customer.id).run();
+          }
+          return json({ok:true,deleted:true},200,origin);
+        }
+        const d = await request.json();
+        const recipient=clean(d.recipient_name,100), mobile=clean(d.mobile,20).replace(/\\s+/g,"");
+        const address=clean(d.address,300), city=clean(d.city,80), state=clean(d.state,80), pin=clean(d.pincode,6);
+        if (!recipient || !/^\\d{10}$/.test(mobile) || !address || !city || !state || !/^\\d{6}$/.test(pin)) return json({error:"Complete all address fields with valid mobile and PIN code."},400,origin);
+        const makeDefault = d.is_default === true || existing.is_default === 1;
+        if (makeDefault) await env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id).run();
+        await env.DB.prepare("UPDATE customer_addresses SET label=?,recipient_name=?,mobile=?,address=?,city=?,state=?,pincode=?,is_default=?,updated_at=datetime('now') WHERE id=? AND customer_id=?")
+          .bind(clean(d.label,30)||"Home",recipient,mobile,address,city,state,pin,makeDefault?1:0,addressId,customer.id).run();
+        return json({ok:true,updated:true,addressId},200,origin);
+      } catch(e) { console.error("Address change error",e); return json({error:"Could not update address."},500,origin); }
     }
 
     // Customer cart: prices are deliberately not accepted from the browser.
