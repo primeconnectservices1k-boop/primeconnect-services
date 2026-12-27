@@ -86,7 +86,8 @@
    itemActions.appendChild(viewItems);card.append(itemActions,itemDetails);
    const controls=el("div","grid");
    const statusSel=addSelect(controls,"Order status",orderStates,o.status||"Pending","status",o.id);
-   const paymentSel=addSelect(controls,"Payment status",paymentStates,o.payment_status||"Pending","payment_status",o.id);
+   const paymentOptions=o.payment_status==="Paid"?["Pending","Failed","Refunded","Paid"]:paymentStates;
+   const paymentSel=addSelect(controls,"Payment status",paymentOptions,o.payment_status||"Pending","payment_status",o.id);
    const deliverySel=addSelect(controls,"Delivery status",deliveryStates,o.delivery_status||"Pending","delivery_status",o.id);
    card.appendChild(controls);
    const paymentBox=el("div","order");paymentBox.style.marginTop="12px";
@@ -114,6 +115,7 @@
     save.disabled=true;save.textContent="Saving…";
     try{
      for(const item of [statusSel,paymentSel,deliverySel]){
+      if(item.field==="payment_status" && item.value()===o.payment_status)continue;
       const body={};body[item.field]=item.value();
       await api("/admin/orders/"+encodeURIComponent(item.id),{method:"PATCH",body:JSON.stringify(body)});
      }
