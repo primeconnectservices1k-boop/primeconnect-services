@@ -116,7 +116,22 @@
  async function loadAddresses(){try{const d=await api("/api/account/addresses");addresses=d.addresses||[];const list=$("address-list");list.textContent=addresses.length?addresses.map(a=>a.recipient_name+" · "+a.address+", "+a.city+", "+a.state+" - "+a.pincode).join(" | "):"No saved address yet.";const select=$("checkout-address");select.replaceChildren();if(!addresses.length){const o=document.createElement("option");o.value="";o.textContent="Save an address first";select.appendChild(o);return;}addresses.forEach((a,i)=>{const o=document.createElement("option");o.value=String(a.id);o.textContent=a.recipient_name+" — "+a.city+", "+a.state+" ("+a.pincode+")";if(i===0)o.selected=true;select.appendChild(o);});}catch(e){$("address-list").textContent=e.message;}}
  $("address-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/account/addresses",{method:"POST",body:{recipient_name:$("addr-name").value,mobile:$("addr-mobile").value,address:$("addr-line").value,city:$("addr-city").value,state:$("addr-state").value,pincode:$("addr-pin").value}});await loadAddresses();alert("Address saved.");}catch(err){alert(err.message)}};
  $("checkout").onclick=async()=>{if(!addresses.length){alert("Please save a delivery address first.");return;}const selected=addresses.find(a=>String(a.id)===$("checkout-address").value)||addresses[0];if(!selected){alert("Please choose a delivery address.");return;}try{const d=await api("/api/cart/checkout",{method:"POST",body:selected});alert(d.message+" Order #"+d.orderId);await Promise.all([loadCart(),loadOrders()]);}catch(e){alert(e.message)}};
- async function loadOrders(){try{const d=await api("/api/my/orders");const list=$("orders-list");list.replaceChildren();if(!d.orders.length){list.textContent="No orders yet.";return;}d.orders.forEach(o=>{const row=document.createElement("div");row.className="item";const b=document.createElement("strong");b.textContent="Order #"+o.id+" · "+o.product;const p=document.createElement("span");p.className="muted";p.textContent="Status: "+o.status+" · Payment: "+o.payment_status+" · Delivery: "+o.delivery_status+" · Final price to confirm";row.append(b,p);list.appendChild(row);});}catch(e){$("orders-list").textContent=e.message;}}
+ async function loadOrders(){try{
+  const d=await api("/api/my/orders");const list=$("orders-list");list.replaceChildren();
+  if(!d.orders.length){list.textContent="No orders yet.";return;}
+  d.orders.forEach(o=>{
+   const row=document.createElement("div");row.className="item";
+   const b=document.createElement("strong");b.textContent="Order #"+o.id+" · "+(o.product||"Custom product");
+   const p=document.createElement("span");p.className="muted";
+   const amount=Number(o.total_price||0)>0?"₹"+Number(o.total_price).toFixed(2):"Final price to confirm";
+   p.textContent="Order: "+o.status+" · Payment: "+o.payment_status+" · Delivery: "+o.delivery_status+" · Amount: "+amount+(o.order_date?" · "+o.order_date:"");
+   const meta=document.createElement("div");meta.className="muted";
+   meta.textContent="Variant: "+(o.variant||"To confirm")+" · Quantity: "+(o.quantity||1)+" · Payment method: "+(o.payment_method||"To confirm");
+   const address=document.createElement("div");address.className="muted";
+   address.textContent="Delivery address: "+[o.address,o.city,o.state,o.pincode].filter(Boolean).join(", ");
+   row.append(b,p,meta,address);list.appendChild(row);
+  });
+ }catch(e){$("orders-list").textContent=e.message;}}
  $("refresh-cart").onclick=loadCart;$("refresh-orders").onclick=loadOrders;
  $("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch(e){}token="";sessionStorage.removeItem("pc_customer_token");$("account-panel").classList.add("hidden");$("auth-panel").classList.remove("hidden");status("auth-status","You have been logged out.");};
  if(token){api("/api/auth/me").then(d=>showAccount(d.customer)).catch(()=>{token="";sessionStorage.removeItem("pc_customer_token");});}
