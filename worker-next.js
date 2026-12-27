@@ -332,13 +332,19 @@ export default {
       if (!customer) return json({error:"Please login."},401,origin);
       try {
         const d=await request.json();
-        const recipient=clean(d.recipient_name || customer.full_name,100);
-        const mobile=clean(d.mobile || customer.mobile,20).replace(/\s+/g,"");
-        const address=clean(d.address,300), city=clean(d.city,80), state=clean(d.state,80), pin=clean(d.pincode,6);
+        const addressId=Number(d.id || d.address_id);
+        if(!Number.isInteger(addressId)||addressId<1) return json({error:"Choose one of your saved delivery addresses."},400,origin);
+        const savedAddress=await env.DB.prepare(
+          "SELECT recipient_name,mobile,address,city,state,pincode FROM customer_addresses WHERE id=? AND customer_id=? LIMIT 1"
+        ).bind(addressId,customer.id).first();
+        if(!savedAddress) return json({error:"The selected delivery address was not found in your account. Refresh addresses and try again."},404,origin);
+        const recipient=clean(savedAddress.recipient_name,100);
+        const mobile=clean(savedAddress.mobile,20).replace(/\s+/g,"");
+        const address=clean(savedAddress.address,300), city=clean(savedAddress.city,80), state=clean(savedAddress.state,80), pin=clean(savedAddress.pincode,6);
         const paymentChoice=clean(d.payment_method,40) || "To be confirmed";
         if (!["UPI","Cash on Delivery","To be confirmed"].includes(paymentChoice)) return json({error:"Choose UPI, Cash on Delivery or leave payment to be confirmed."},400,origin);
         if (!recipient || !/^\d{10}$/.test(mobile) || !address || !city || !state || !/^\d{6}$/.test(pin)) {
-          return json({error:"Complete a valid delivery address before checkout."},400,origin);
+          return json({error:"Your saved delivery address is incomplete. Please edit it before checkout."},400,origin);
         }
         const cart=await env.DB.prepare("SELECT * FROM cart_items WHERE customer_id=? ORDER BY id").bind(customer.id).all();
         const items=cart.results || [];
