@@ -89,3 +89,9 @@ Latest security addition: `migrations/004_login_rate_limits.sql` and the Worker 
 - [ ] After deployment, test checkout with the customer's own saved address.
 - [ ] Attempt checkout using another customer's address ID; it must return not found and create no order.
 - [ ] Double-click the checkout button during a slow request; confirm only one order is created.
+
+## Homepage and customer navigation smoke check
+- Confirm the homepage header includes `POD Store` and `My Account` links.
+- Confirm the homepage POD feature links to the collection and to `My Account / My Orders`.
+- Confirm About, Services and Contact pages also expose the customer account link in the main navigation.
+- These navigation updates are committed to GitHub but still require GitHub Pages publication and a real mobile/desktop browser check.
