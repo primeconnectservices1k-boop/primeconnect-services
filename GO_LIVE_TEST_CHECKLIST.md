@@ -80,3 +80,12 @@ Do not start paid ads or advertise instant checkout until all customer, admin, p
 Latest security addition: `migrations/004_login_rate_limits.sql` and the Worker login handler now limit repeated failed login attempts by a hashed IP/mobile pair (five failures trigger a 15-minute lock). Apply migration 004 before deploying this Worker revision. This control is source-only and still requires live verification.
 
 - [ ] In My Orders, expand each order's item details; verify the endpoint only returns items for the authenticated customer's own order.
+
+
+## Latest checkout hardening — source-only
+- Cart summary now shows each product line, variant and quantity; prices remain explicitly pending confirmation.
+- Checkout requires a selected saved address and non-empty cart; the button is locked while the request is in progress to reduce accidental duplicate submissions.
+- Worker checkout now loads the selected address from D1 and verifies it belongs to the authenticated customer. It does not trust address fields supplied by the browser.
+- [ ] After deployment, test checkout with the customer's own saved address.
+- [ ] Attempt checkout using another customer's address ID; it must return not found and create no order.
+- [ ] Double-click the checkout button during a slow request; confirm only one order is created.
