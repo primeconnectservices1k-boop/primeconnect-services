@@ -20,7 +20,7 @@ Use the Cloudflare D1 migration workflow for the existing database. If using Wra
 - Check pending migrations: `npx wrangler d1 migrations list primeconnect-orders --remote`
 - Apply after reviewing the pending list: `npx wrangler d1 migrations apply primeconnect-orders --remote`
 
-Apply all four migrations in numeric order to the same existing D1 database: `001_customer_accounts_cart.sql` creates customer, session, address, cart, order-item and customer-order-link tables; `002_admin_product_records.sql` creates the private admin product-research table; `003_payment_verification_audit.sql` creates the manual payment-verification audit table; `004_login_rate_limits.sql` creates the customer login rate-limit table. They preserve the existing `orders` table. If using Wrangler's migration workflow, confirm all three files are in the configured migrations directory and inspect the pending list before applying.
+Apply all four migrations in numeric order to the same existing D1 database: `001_customer_accounts_cart.sql` creates customer, session, address, cart, order-item and customer-order-link tables; `002_admin_product_records.sql` creates the private admin product-research table; `003_payment_verification_audit.sql` creates the manual payment-verification audit table; `004_login_rate_limits.sql` creates the customer login rate-limit table. They preserve the existing `orders` table. If using Wrangler's migration workflow, confirm all four files are in the configured migrations directory and inspect the pending list before applying.
 
 ## Deploy the Worker
 1. Open Workers & Pages → Worker `cool-tree-83c5` → Edit Code.
