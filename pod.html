@@ -22,8 +22,28 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 
+
+<style id="pc-premium-store-finish">
+.pc-store-announcement{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:10px 18px;background:#062b43;color:#d8ecee;font:700 10px/1.4 Arial,sans-serif;letter-spacing:1.1px;text-align:center}
+.pc-store-announcement span:first-child{color:#70e0d5}
+.pc-store-announcement a{color:#70e0d5;text-decoration:none;border-bottom:1px solid #70e0d5;padding-bottom:2px}
+.pc-store-benefits{max-width:1260px;margin:0 auto;padding:24px clamp(18px,5vw,64px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#fff}
+.pc-store-benefits>div{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px 14px;border:1px solid #e0ecec;border-radius:12px;background:#fbfdfc}
+.pc-benefit-icon{grid-row:1/3;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#e1f4f1;color:#087f89;font-size:17px;font-weight:800}
+.pc-store-benefits strong{font:750 12px Arial,sans-serif;color:#10384d}
+.pc-store-benefits small{font:11px/1.4 Arial,sans-serif;color:#71838a}
+.pc-category-shortcuts{max-width:1260px;margin:0 auto;padding:52px clamp(18px,5vw,64px) 18px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:#f6faf9}
+.pc-category-shortcuts .pod-kicker{margin:0 0 8px}
+.pc-category-shortcuts h2{margin:0;color:#0b3046;font:850 clamp(25px,3vw,36px)/1.1 Arial,sans-serif;letter-spacing:-1px}
+.pc-category-links{display:flex;gap:9px;flex-wrap:wrap}
+.pc-category-links a{display:inline-flex;padding:10px 15px;border:1px solid #d6e7e8;border-radius:999px;background:#fff;color:#176073;text-decoration:none;font:700 12px Arial,sans-serif;transition:all .2s ease}
+.pc-category-links a:hover{background:#087f89;color:#fff;border-color:#087f89}
+@media(max-width:760px){.pc-store-announcement{gap:8px 14px;font-size:9px}.pc-store-benefits{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 14px}.pc-store-benefits>div{padding:10px 9px;grid-template-columns:28px 1fr;column-gap:7px}.pc-benefit-icon{width:27px;height:27px}.pc-store-benefits strong{font-size:11px}.pc-store-benefits small{font-size:10px}.pc-category-shortcuts{padding:38px 18px 12px;display:block}.pc-category-links{margin-top:18px;gap:7px}.pc-category-links a{font-size:11px;padding:9px 12px}}
+</style>
+
 </head><body class="pod-page">
-<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><nav><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="pod.html" aria-current="page">POD Store</a><a href="contact.html" class="nav-cta">Contact</a></nav></header>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">P</span><span>PrimeConnect <small>Services</small></span></a><nav><a href="index.html">Home</a><a href="#collections">Shop</a><a href="#custom-order">Customise</a><a href="about.html">About</a><a href="services.html">Services</a><a href="contact.html" class="nav-cta">Contact</a></nav></header>
+<div class="pc-store-announcement"><span>PERSONALISED JUST FOR YOU</span><span>Made-to-order products · India-wide enquiries</span><a href="#collections">Explore collection ↓</a></div>
 <main>
 <section class="pod-hero"><div class="pod-hero-copy"><p class="pod-kicker">PRIMECONNECT PRESENTS · CUSTOM PRINT STUDIO</p><h1>Make everyday<br><span>feel personal.</span></h1><p>Wear your idea. Sip your story. Carry your own style. Explore a considered collection of custom-print ideas for personal style, thoughtful gifting and everyday living.</p><a class="pod-button" href="#collections">Explore the collection <span>↓</span></a><small>Custom ideas • Made-to-order enquiry • India</small></div><div class="pod-hero-visual pod-hero-photos">
  <div class="hero-photo-main"><img class="product-photo" src="https://images.unsplash.com/photo-1620799139507-2a76f79a2f4d?auto=format&fit=crop&w=1000&q=85" alt="Premium cotton T-shirt photography" loading="lazy"></div>
@@ -31,6 +51,10 @@ document.addEventListener("DOMContentLoaded",function(){
  <div class="hero-photo-small hero-photo-bag"><img class="product-photo" src="https://images.unsplash.com/photo-1548863227-3af567fc3b27?auto=format&fit=crop&w=1000&q=85" alt="Canvas tote bag photography" loading="lazy"></div>
  <span class="hero-photo-caption">MADE TO FEEL LIKE YOU</span>
 </div></section>
+
+<section class="pc-store-benefits" aria-label="Store benefits"><div><span class="pc-benefit-icon">✦</span><strong>Made personal</strong><small>Your name, artwork or idea</small></div><div><span class="pc-benefit-icon">✓</span><strong>Order confirmation</strong><small>Final price checked before payment</small></div><div><span class="pc-benefit-icon">↗</span><strong>Direct order request</strong><small>Submit on this website</small></div><div><span class="pc-benefit-icon">♡</span><strong>Thoughtful gifting</strong><small>For everyday moments</small></div></section>
+
+<section class="pc-category-shortcuts" aria-label="Shop categories"><div><p class="pod-kicker">FIND YOUR NEXT FAVOURITE</p><h2>Shop by category</h2></div><div class="pc-category-links"><a href="#collections">T-shirts</a><a href="#collections">Mugs</a><a href="#collections">Phone covers</a><a href="#collections">Hoodies</a><a href="#collections">Tote bags</a><a href="#collections">Home & gifts</a></div></section>
 
 <section class="qikink-featured" id="qikink-tshirts">
   <div class="qikink-heading"><p class="pod-kicker">AVAILABLE SIZE OPTIONS</p><h2>Featured custom T-shirts</h2><p>Choose a size, customise your design and submit your order request directly on this website.</p></div>
