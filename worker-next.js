@@ -103,10 +103,10 @@ export default {
       try {
         const d = await request.json();
         const name = clean(d.full_name, 100);
-        const mobile = clean(d.mobile, 20).replace(/\\s+/g, "");
+        const mobile = clean(d.mobile, 20).replace(/\s+/g, "");
         const email = clean(d.email, 160).toLowerCase();
         const password = String(d.password || "");
-        if (name.length < 2 || !/^\\d{10}$/.test(mobile) || password.length < 10 || password.length > 128) {
+        if (name.length < 2 || !/^\d{10}$/.test(mobile) || password.length < 10 || password.length > 128) {
           return json({ error: "Enter name, valid 10-digit mobile and password of at least 10 characters." }, 400, origin);
         }
         const salt = randomHex(16);
@@ -128,7 +128,7 @@ export default {
       if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
       try {
         const d = await request.json();
-        const mobile = clean(d.mobile,20).replace(/\\s+/g,"");
+        const mobile = clean(d.mobile,20).replace(/\s+/g,"");
         const password = String(d.password || "");
         const row = await env.DB.prepare("SELECT id,full_name,mobile,email,password_salt,password_hash,is_active FROM customers WHERE mobile=? LIMIT 1").bind(mobile).first();
         if (!row || row.is_active !== 1 || password.length > 128) return json({error:"Invalid mobile number or password."},401,origin);
@@ -170,9 +170,9 @@ export default {
       if (!customer) return json({error:"Please login."},401,origin);
       try {
         const d=await request.json();
-        const recipient=clean(d.recipient_name,100), mobile=clean(d.mobile,20).replace(/\\s+/g,"");
+        const recipient=clean(d.recipient_name,100), mobile=clean(d.mobile,20).replace(/\s+/g,"");
         const address=clean(d.address,300), city=clean(d.city,80), state=clean(d.state,80), pin=clean(d.pincode,6);
-        if (!recipient || !/^\\d{10}$/.test(mobile) || !address || !city || !state || !/^\\d{6}$/.test(pin)) return json({error:"Complete all address fields with valid mobile and PIN code."},400,origin);
+        if (!recipient || !/^\d{10}$/.test(mobile) || !address || !city || !state || !/^\d{6}$/.test(pin)) return json({error:"Complete all address fields with valid mobile and PIN code."},400,origin);
         const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM customer_addresses WHERE customer_id=?").bind(customer.id).first();
         const isDefault=count.n===0 || d.is_default===true ? 1 : 0;
         if (isDefault) await env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id).run();
@@ -229,9 +229,9 @@ export default {
       try {
         const d=await request.json();
         const recipient=clean(d.recipient_name || customer.full_name,100);
-        const mobile=clean(d.mobile || customer.mobile,20).replace(/\\s+/g,"");
+        const mobile=clean(d.mobile || customer.mobile,20).replace(/\s+/g,"");
         const address=clean(d.address,300), city=clean(d.city,80), state=clean(d.state,80), pin=clean(d.pincode,6);
-        if (!recipient || !/^\\d{10}$/.test(mobile) || !address || !city || !state || !/^\\d{6}$/.test(pin)) {
+        if (!recipient || !/^\d{10}$/.test(mobile) || !address || !city || !state || !/^\d{6}$/.test(pin)) {
           return json({error:"Complete a valid delivery address before checkout."},400,origin);
         }
         const cart=await env.DB.prepare("SELECT * FROM cart_items WHERE customer_id=? ORDER BY id").bind(customer.id).all();
