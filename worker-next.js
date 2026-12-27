@@ -220,6 +220,61 @@ export default {
       return json({ok:true,deleted:result.meta.changes>0},200,origin);
     }
 
+
+    // Cart checkout creates an enquiry order only. No client-supplied price is trusted.
+    if (path === "/api/cart/checkout" && request.method === "POST") {
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      const customer=await getCustomer(request,env.DB);
+      if (!customer) return json({error:"Please login."},401,origin);
+      try {
+        const d=await request.json();
+        const recipient=clean(d.recipient_name || customer.full_name,100);
+        const mobile=clean(d.mobile || customer.mobile,20).replace(/\\s+/g,"");
+        const address=clean(d.address,300), city=clean(d.city,80), state=clean(d.state,80), pin=clean(d.pincode,6);
+        if (!recipient || !/^\\d{10}$/.test(mobile) || !address || !city || !state || !/^\\d{6}$/.test(pin)) {
+          return json({error:"Complete a valid delivery address before checkout."},400,origin);
+        }
+        const cart=await env.DB.prepare("SELECT * FROM cart_items WHERE customer_id=? ORDER BY id").bind(customer.id).all();
+        const items=cart.results || [];
+        if (!items.length) return json({error:"Your cart is empty."},400,origin);
+        const totalQty=items.reduce((n,x)=>n+Number(x.quantity),0);
+        if (totalQty>20) return json({error:"Please split this request into orders of 20 items or fewer."},400,origin);
+
+        const productSummary=items.map(x=>x.product_name).join(", ").slice(0,500);
+        const first=items[0];
+        const insert=await env.DB.prepare(`
+          INSERT INTO orders (
+            customer_name,mobile,address,city,state,pincode,product,variant,
+            custom_name,custom_text,print_placement,design_file,payment_method,
+            instructions,quantity,unit_price,total_price,payment_status,delivery_status
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        `).bind(
+          recipient,mobile,address,city,state,pin,productSummary,
+          items.length===1 ? (first.variant || "") : "MULTI",
+          first.custom_name || "",first.custom_text || "",first.print_placement || "",
+          first.design_file || "", "To be confirmed",
+          "CART ENQUIRY ONLY: confirm product availability, exact variants, printing, shipping and final price before payment. No payment collected.",
+          totalQty,0,0,"Pending","Pending"
+        ).run();
+        const orderId=insert.meta.last_row_id;
+        const stmts=[
+          env.DB.prepare("INSERT INTO customer_order_links (order_id,customer_id) VALUES (?,?)").bind(orderId,customer.id),
+          ...items.map(x=>env.DB.prepare(`
+            INSERT INTO order_items (order_id,product,variant,sku,quantity,unit_price,line_total,custom_name,custom_text,print_placement,design_file)
+            VALUES (?,?,?,?,?,0,0,?,?,?,?,?)
+          `.replace("?,?,?,?,?)","?,?,?,?,?)")).bind(
+            orderId,x.product_name,x.variant,x.sku,x.quantity,x.custom_name,x.custom_text,x.print_placement,x.design_file
+          )),
+          env.DB.prepare("DELETE FROM cart_items WHERE customer_id=?").bind(customer.id)
+        ];
+        await env.DB.batch(stmts);
+        return json({ok:true,orderId,message:"Your order enquiry was saved. PrimeConnect will confirm availability and final price before any payment."},201,origin);
+      } catch(e) {
+        console.error("Cart checkout error",e);
+        return json({error:"Could not submit your cart. Please try again."},500,origin);
+      }
+    }
+
     if (path === "/api/my/orders" && request.method === "GET") {
       if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
       const customer=await getCustomer(request,env.DB);
@@ -247,7 +302,7 @@ export default {
         }
 
         const quantity = Number(data.quantity || 1);
-        const unitPrice = Number(data.unit_price || 0);
+        // Browser-supplied prices are not authoritative. Keep this request enquiry-only until server-side catalog pricing is wired.\n        const unitPrice = 0;
 
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
           return json({ error: "Quantity must be between 1 and 20" }, 400, origin);
