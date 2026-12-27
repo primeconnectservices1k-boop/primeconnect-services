@@ -470,6 +470,52 @@ export default {
       }
     }
 
+    // Manual payment verification: only an admin-confirmed UTR can mark an order Paid.
+    const verifyPaymentMatch = path.match(/^\/admin\/orders\/(\d+)\/verify-payment$/);
+    if (verifyPaymentMatch && request.method === "POST") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const orderId = Number(verifyPaymentMatch[1]);
+        const d = await request.json();
+        const reference = clean(d.transaction_reference,100);
+        const amount = Number(d.confirmed_amount);
+        const note = clean(d.admin_note,500);
+        if (reference.length < 6) return json({error:"Enter the UPI/bank transaction reference (at least 6 characters)."},400,origin);
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) return json({error:"Enter a valid confirmed amount greater than zero."},400,origin);
+        if (!note) return json({error:"Add a short note confirming that you checked the payment in your bank/UPI account."},400,origin);
+        const order = await env.DB.prepare("SELECT id,quantity FROM orders WHERE id=? LIMIT 1").bind(orderId).first();
+        if (!order) return json({error:"Order not found."},404,origin);
+        const quantity = Math.max(1,Number(order.quantity)||1);
+        const unitPrice = Math.round((amount/quantity)*100)/100;
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO payment_verifications (order_id,transaction_reference,confirmed_amount,admin_note) VALUES (?,?,?,?)")
+            .bind(orderId,reference,amount,note),
+          env.DB.prepare("UPDATE orders SET total_price=?,unit_price=?,payment_status='Paid' WHERE id=?")
+            .bind(amount,unitPrice,orderId)
+        ]);
+        return json({ok:true,orderId,payment_status:"Paid",confirmed_amount:amount,transaction_reference:reference},200,origin);
+      } catch (error) {
+        if (String(error).toLowerCase().includes("unique")) return json({error:"This transaction reference has already been recorded."},409,origin);
+        console.error("Manual payment verification error",error);
+        return json({error:"Could not record payment verification. Apply migration 003 first."},503,origin);
+      }
+    }
+
+    if (path.match(/^\/admin\/orders\/\d+\/payment-history$/) && request.method === "GET") {
+      if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
+      try {
+        const orderId = Number(path.match(/^\/admin\/orders\/(\d+)\/payment-history$/)[1]);
+        const result = await env.DB.prepare("SELECT transaction_reference,confirmed_amount,admin_note,verified_at FROM payment_verifications WHERE order_id=? ORDER BY id DESC")
+          .bind(orderId).all();
+        return json({ok:true,history:result.results||[]},200,origin);
+      } catch(error) {
+        console.error("Payment history error",error);
+        return json({error:"Payment history unavailable. Apply migration 003 first."},503,origin);
+      }
+    }
+
     const match = path.match(/^\/admin\/orders\/(\d+)$/);
     if (match && request.method === "PATCH") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
@@ -480,7 +526,7 @@ export default {
         const orderId = Number(match[1]);
         const statusFields = {
           status: ["Pending", "Confirmed", "Processing", "Shipped", "Completed", "Cancelled"],
-          payment_status: ["Pending", "Paid", "Failed", "Refunded"],
+          payment_status: ["Pending", "Failed", "Refunded"],
           delivery_status: ["Pending", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled"]
         };
         const field = Object.keys(statusFields).find(
