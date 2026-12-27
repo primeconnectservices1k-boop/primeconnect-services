@@ -81,3 +81,6 @@ These commits are source-only. No Cloudflare Worker deployment, D1 migration, Gi
 
 
 Login security addition — 27 December 2026: `migrations/004_login_rate_limits.sql` adds a D1 rate-limit table. The Worker hashes the connecting IP plus submitted mobile number, increments failed-login attempts, blocks the pair for 15 minutes after five failures, and clears the record after successful login. Apply migration 004 before deploying this Worker version. No live test has been performed.
+
+
+Customer My Orders detail improvement — 27 December 2026: the account page now has a per-order “View item details” control backed by `GET /api/my/orders/{id}/items`. The Worker checks ownership through `customer_order_links` before returning each order line's product, variant, SKU, quantity and customisation notes. Source-only; apply migrations and test with two separate customer accounts before launch.
