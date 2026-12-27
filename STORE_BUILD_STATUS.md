@@ -1,3 +1,9 @@
+## Storefront visual consistency pass — 27 December 2026
+
+- Aligned the existing POD collection page with the new homepage's blue/white/navy PrimeConnect identity: announcement bar, navigation, hero, category shortcuts, product cards, order buttons and payment-information panels.
+- Preserved the existing enquiry-first safeguards and verified-product limitations.
+- Commit: `a2da545`. Source-only; visual rendering and mobile browser QA remain pending.
+
 ## Reference-matched storefront homepage — 27 December 2026
 
 - Rebuilt `index.html` as the customer-facing custom-print storefront based on the owner's supplied reference: navy announcement strip, PrimeConnect wordmark, product search, customer account/cart links, category navigation, blue custom-print hero, eight category tiles, six popular product cards, service-benefit strip and branded footer.
