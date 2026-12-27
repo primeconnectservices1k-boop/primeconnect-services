@@ -261,8 +261,8 @@ export default {
           env.DB.prepare("INSERT INTO customer_order_links (order_id,customer_id) VALUES (?,?)").bind(orderId,customer.id),
           ...items.map(x=>env.DB.prepare(`
             INSERT INTO order_items (order_id,product,variant,sku,quantity,unit_price,line_total,custom_name,custom_text,print_placement,design_file)
-            VALUES (?,?,?,?,?,0,0,?,?,?,?,?)
-          `.replace("?,?,?,?,?)","?,?,?,?,?)")).bind(
+            VALUES (?,?,?,?,?,0,0,?,?,?,?)
+          `).bind(
             orderId,x.product_name,x.variant,x.sku,x.quantity,x.custom_name,x.custom_text,x.print_placement,x.design_file
           )),
           env.DB.prepare("DELETE FROM cart_items WHERE customer_id=?").bind(customer.id)
