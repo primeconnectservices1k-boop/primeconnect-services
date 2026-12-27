@@ -18,6 +18,22 @@
 </section>
 <section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer orders</h2><p class="status" style="margin:0">Latest orders returned by the secure Worker endpoint.</p></div><div class="row"><button class="btn secondary" id="refresh-orders">Refresh</button><button class="btn secondary" id="export-orders" disabled>Export CSV</button></div></div><div class="field" style="margin:18px 0 10px"><label for="order-search">Search loaded orders</label><input id="order-search" type="search" placeholder="Order ID, customer, mobile or product" disabled></div><div id="orders"><div class="empty">Load orders after entering the Admin API key.</div></div></section>
 <section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Customer directory</h2><p class="status" style="margin:0">Admin-only list of registered customers and their order counts. Passwords and login tokens are never displayed.</p></div><button class="btn secondary" id="load-customers">Load customers</button></div><div id="customers" style="margin-top:14px"><div class="empty">Load the Admin API key first, then select “Load customers”.</div></div></section>
+<section class="panel">
+ <div class="row" style="justify-content:space-between"><div><h2 style="margin:0 0 5px;font-size:20px">Private product records</h2><p class="status" style="margin:0">Save research details and track verification. These records do not publish products or set checkout prices.</p></div><button class="btn secondary" id="load-products">Load product records</button></div>
+ <div class="grid" style="margin-top:16px">
+  <div><label for="product-key">Product key</label><input id="product-key" placeholder="e.g. mens-v-neck-tee"></div>
+  <div><label for="product-name">Product name</label><input id="product-name" placeholder="Product name"></div>
+  <div><label for="product-category">Category</label><input id="product-category" placeholder="T-shirts, mugs…"></div>
+  <div><label for="product-qikink-id">Qikink product ID</label><input id="product-qikink-id" placeholder="Seller dashboard ID"></div>
+  <div><label for="product-base-cost">Base cost (₹)</label><input id="product-base-cost" type="number" min="0" step="0.01" placeholder="Optional"></div>
+  <div><label for="product-sku-count">Verified SKU count</label><input id="product-sku-count" type="number" min="0" step="1" value="0"></div>
+ </div>
+ <div style="margin-top:10px"><label for="product-description">Description</label><input id="product-description" placeholder="Short product notes"></div>
+ <div style="margin-top:10px"><label for="product-notes">Admin notes</label><input id="product-notes" placeholder="Variant, pricing or verification notes"></div>
+ <button class="btn" id="save-product" style="margin-top:12px">Save as Draft</button>
+ <div id="product-status" class="status" role="status" aria-live="polite"></div>
+ <div id="products" style="margin-top:14px"><div class="empty">Load records after entering the Admin API key.</div></div>
+</section>
 </main>
 <script>
 (function(){
@@ -119,6 +135,47 @@
    say("Loaded "+list.length+" registered customer(s).","success");
   }catch(e){target.replaceChildren(el("div","empty","Customer list unavailable. Apply the customer-account migration and check Worker deployment."));say("Could not load customers: "+e.message,"error");}
  }
+ async function loadProducts(){
+  if(!adminKey){say("Please enter your Admin API key first.","error");return;}
+  const target=document.getElementById("products");target.replaceChildren(el("div","empty","Loading private product records…"));
+  try{
+   const data=await api("/admin/products");const list=Array.isArray(data.products)?data.products:[];
+   target.replaceChildren();
+   if(!list.length){target.appendChild(el("div","empty","No product records saved yet."));return;}
+   list.forEach(p=>{
+    const card=el("article","order"),head=el("div","order-head");
+    head.append(el("h3","",p.product_name+" · "+p.product_key),el("span","meta",p.verification_status));
+    const info=el("div","meta");
+    info.textContent="Category: "+(p.category||"—")+" · Qikink ID: "+(p.qikink_product_id||"—")+"\nBase cost (research only): "+(p.base_cost===null?"Not entered":"₹"+p.base_cost)+" · SKU count: "+p.sku_count+"\n"+(p.description||"")+"\nAdmin notes: "+(p.admin_notes||"—");
+    info.style.whiteSpace="pre-line";card.append(head,info);
+    const controls=el("div","row");const select=el("select");
+    ["Draft","Needs Review","Verified","Archived"].forEach(v=>{const opt=el("option","",v);opt.value=v;if(v===p.verification_status)opt.selected=true;select.appendChild(opt)});
+    const notes=el("input");notes.placeholder="Update admin notes";notes.value=p.admin_notes||"";
+    const save=el("button","btn secondary","Update record");
+    save.addEventListener("click",async()=>{save.disabled=true;try{await api("/admin/products/"+p.id,{method:"PATCH",body:JSON.stringify({verification_status:select.value,admin_notes:notes.value})});say("Product record updated.","success");await loadProducts();}catch(e){say("Product update failed: "+e.message,"error");save.disabled=false;}});
+    controls.append(select,notes,save);card.appendChild(controls);target.appendChild(card);
+   });
+   say("Loaded "+list.length+" private product record(s).","success");
+  }catch(e){target.replaceChildren(el("div","empty","Product records unavailable. Apply migration 002 and deploy the updated Worker."));say("Could not load products: "+e.message,"error");}
+ }
+ async function saveProduct(){
+  if(!adminKey){say("Please enter your Admin API key first.","error");return;}
+  const button=document.getElementById("save-product");button.disabled=true;
+  const value=id=>document.getElementById(id).value.trim();
+  try{
+   await api("/admin/products",{method:"POST",body:JSON.stringify({
+    product_key:value("product-key"),product_name:value("product-name"),category:value("product-category"),
+    qikink_product_id:value("product-qikink-id"),base_cost:value("product-base-cost"),
+    sku_count:value("product-sku-count"),description:value("product-description"),admin_notes:value("product-notes")
+   })});
+   document.getElementById("product-status").textContent="Saved as Draft. It is not published and cannot be used for checkout pricing.";
+   ["product-key","product-name","product-category","product-qikink-id","product-base-cost","product-description","product-notes"].forEach(id=>document.getElementById(id).value="");
+   document.getElementById("product-sku-count").value="0";await loadProducts();
+  }catch(e){document.getElementById("product-status").textContent="Could not save: "+e.message;}
+  finally{button.disabled=false;}
+ }
+ document.getElementById("load-products").addEventListener("click",loadProducts);
+ document.getElementById("save-product").addEventListener("click",saveProduct);
  document.getElementById("load-customers").addEventListener("click",loadCustomers);
  document.getElementById("export-orders").addEventListener("click",exportCsv);
  document.getElementById("order-search").addEventListener("input",()=>render(currentOrders));
