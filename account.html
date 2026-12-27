@@ -110,7 +110,17 @@
  async function loadCart(){
   try{const d=await api("/api/cart");const list=$("cart-list");list.replaceChildren();
    const summary=$("order-summary");
-   if(summary)summary.textContent=d.items.length?"Items: "+d.items.length+" · Total quantity: "+d.items.reduce((n,x)=>n+Number(x.quantity||0),0)+" · Product and delivery prices will be confirmed by PrimeConnect before payment.":"Your cart is empty. Add a product to see the order summary.";
+   if(summary){
+    if(!d.items.length){summary.textContent="Your cart is empty. Add a product to see the order summary.";}
+    else{
+     const totalQty=d.items.reduce((n,x)=>n+Number(x.quantity||0),0);
+     summary.replaceChildren();
+     const heading=document.createElement("strong");heading.textContent="Order summary · "+d.items.length+" product line(s) · "+totalQty+" item(s)";
+     const note=document.createElement("div");note.className="muted";note.textContent="Product, printing, shipping and applicable charges will be confirmed by PrimeConnect before payment.";
+     summary.append(heading,note);
+     d.items.forEach(x=>{const line=document.createElement("div");line.className="muted";line.textContent=x.product_name+" · "+(x.variant||"Variant to confirm")+" · Qty "+x.quantity+" · Price to confirm";summary.appendChild(line);});
+    }
+   }
    if(!d.items.length){list.textContent="Your cart is empty.";return;}
    d.items.forEach(x=>{const row=document.createElement("div");row.className="item";const title=document.createElement("strong");title.textContent=x.product_name;const detail=document.createElement("span");detail.className="muted";detail.textContent=[x.variant||"Variant to confirm",x.sku?"SKU "+x.sku:"", "Qty "+x.quantity, x.custom_name?"Name: "+x.custom_name:"", x.custom_text?"Text: "+x.custom_text:"", x.print_placement?"Print: "+x.print_placement:"", "Price to confirm"].filter(Boolean).join(" · ");const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max="20";qty.value=String(x.quantity);qty.setAttribute("aria-label","Quantity for "+x.product_name);qty.style.maxWidth="90px";qty.style.padding="9px";qty.style.border="1px solid #cbdadd";qty.style.borderRadius="8px";const save=document.createElement("button");save.className="btn alt";save.textContent="Update quantity";save.onclick=async()=>{try{await api("/api/cart/"+x.id,{method:"PATCH",body:{quantity:Number(qty.value)}});await loadCart();}catch(e){alert(e.message)}};const del=document.createElement("button");del.className="btn alt";del.textContent="Remove";del.onclick=async()=>{try{await api("/api/cart/"+x.id,{method:"DELETE"});await loadCart();}catch(e){alert(e.message)}};row.append(title,detail,qty,save,del);list.appendChild(row);});
   }catch(e){$("cart-list").textContent=e.message;}
@@ -119,7 +129,21 @@
  async function loadAddresses(){try{const d=await api("/api/account/addresses");addresses=d.addresses||[];const list=$("address-list");list.replaceChildren();if(!addresses.length)list.textContent="No saved address yet.";addresses.forEach(addr=>{const row=document.createElement("div");row.className="item";const detail=document.createElement("div");detail.className="muted";detail.textContent=addr.recipient_name+" · "+addr.mobile+" · "+addr.address+", "+addr.city+", "+addr.state+" - "+addr.pincode+(addr.is_default?" · Default":"");const edit=document.createElement("button");edit.className="btn alt";edit.type="button";edit.textContent="Edit";edit.onclick=()=>{$("addr-id").value=addr.id;$("addr-name").value=addr.recipient_name;$("addr-mobile").value=addr.mobile;$("addr-line").value=addr.address;$("addr-city").value=addr.city;$("addr-state").value=addr.state;$("addr-pin").value=addr.pincode;$("addr-default").checked=!!addr.is_default;$("address-form").querySelector("button[type=submit]").textContent="Update address";$("cancel-address-edit").classList.remove("hidden");$("address-form").scrollIntoView({behavior:"smooth",block:"center"});};const del=document.createElement("button");del.className="btn alt";del.type="button";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this saved address?"))return;try{await api("/api/account/addresses/"+addr.id,{method:"DELETE"});await loadAddresses();}catch(err){alert(err.message)}};row.append(detail,edit,del);list.appendChild(row);});const select=$("checkout-address");const previous=select.value;select.replaceChildren();if(!addresses.length){const o=document.createElement("option");o.value="";o.textContent="Save an address first";select.appendChild(o);return;}addresses.forEach(addr=>{const o=document.createElement("option");o.value=String(addr.id);o.textContent=addr.recipient_name+" — "+addr.city+", "+addr.state+" ("+addr.pincode+")"+(addr.is_default?" · Default":"");if(String(addr.id)===previous||(!previous&&addr.is_default))o.selected=true;select.appendChild(o);});}catch(e){$("address-list").textContent=e.message;}}
  $("address-form").onsubmit=async e=>{e.preventDefault();const id=$("addr-id").value;try{await api(id?"/api/account/addresses/"+id:"/api/account/addresses",{method:id?"PATCH":"POST",body:{recipient_name:$("addr-name").value,mobile:$("addr-mobile").value,address:$("addr-line").value,city:$("addr-city").value,state:$("addr-state").value,pincode:$("addr-pin").value,is_default:$("addr-default").checked}});e.target.reset();$("addr-id").value="";$("address-form").querySelector("button[type=submit]").textContent="Save address";$("cancel-address-edit").classList.add("hidden");await loadAddresses();alert(id?"Address updated.":"Address saved.");}catch(err){alert(err.message)}};
  $("cancel-address-edit").onclick=()=>{$("address-form").reset();$("addr-id").value="";$("address-form").querySelector("button[type=submit]").textContent="Save address";$("cancel-address-edit").classList.add("hidden");};
- $("checkout").onclick=async()=>{if(!addresses.length){alert("Please save a delivery address first.");return;}const selected=addresses.find(a=>String(a.id)===$("checkout-address").value)||addresses[0];if(!selected){alert("Please choose a delivery address.");return;}try{const d=await api("/api/cart/checkout",{method:"POST",body:{...selected,payment_method:$("checkout-payment").value}});alert(d.message+" Order #"+d.orderId);await Promise.all([loadCart(),loadOrders()]);}catch(e){alert(e.message)}};
+ $("checkout").onclick=async()=>{
+  const button=$("checkout");
+  if(button.disabled)return;
+  if(!addresses.length){alert("Please save a delivery address first.");return;}
+  const selected=addresses.find(a=>String(a.id)===$("checkout-address").value);
+  if(!selected){alert("Please choose a delivery address.");$("checkout-address").focus();return;}
+  if(!document.querySelector("#cart-list .item")){alert("Your cart is empty. Add a product before checkout.");return;}
+  button.disabled=true;const original=button.textContent;button.textContent="Submitting enquiry...";
+  try{
+   const d=await api("/api/cart/checkout",{method:"POST",body:{...selected,payment_method:$("checkout-payment").value}});
+   alert(d.message+" Order #"+d.orderId);
+   await Promise.all([loadCart(),loadOrders()]);
+  }catch(e){alert(e.message);}
+  finally{button.disabled=false;button.textContent=original;}
+ };
  async function loadOrders(){try{
   const d=await api("/api/my/orders");const list=$("orders-list");list.replaceChildren();
   if(!d.orders.length){list.textContent="No orders yet.";return;}
