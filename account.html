@@ -187,7 +187,8 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
    const b=document.createElement("strong");b.textContent="Order #"+o.id+" · "+(o.product||"Custom product");
    const p=document.createElement("span");p.className="muted";
    const amount=Number(o.total_price||0)>0?"₹"+Number(o.total_price).toFixed(2):"Final price to confirm";
-   p.textContent="Order: "+o.status+" · Payment: "+o.payment_status+" · Delivery: "+o.delivery_status+" · Amount: "+amount+(o.order_date?" · "+o.order_date:"");
+   const amountLabel=Number(o.total_price||0)>0?(o.payment_status==="Paid"?"Paid total: ":"Quoted total (payment pending): "):"Amount: ";
+   p.textContent="Order: "+o.status+" · Payment: "+o.payment_status+" · Delivery: "+o.delivery_status+" · "+amountLabel+amount+(o.order_date?" · "+o.order_date:"");
    const meta=document.createElement("div");meta.className="muted";
    meta.textContent="Variant: "+(o.variant||"To confirm")+" · Quantity: "+(o.quantity||1)+" · Payment method: "+(o.payment_method||"To confirm");
    const address=document.createElement("div");address.className="muted";
