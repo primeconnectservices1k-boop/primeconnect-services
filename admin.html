@@ -7,10 +7,29 @@
 <meta name="theme-color" content="#075b70">
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#153448;background:#f2f7f8}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(110deg,#062f49,#087f87);color:#fff;padding:25px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 6px;font-size:25px}.top p{margin:0;color:#d6e9eb;font-size:14px}.wrap{max-width:1100px;margin:26px auto;padding:0 18px}.panel{background:#fff;border:1px solid #dce8eb;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 8px 26px #143b4b0a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:220px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input{width:100%;padding:12px;border:1px solid #c8d9de;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#087f87;color:white;padding:12px 17px;font-weight:750;cursor:pointer}.btn.secondary{background:#e8f1f3;color:#075b70}.btn:disabled{opacity:.55;cursor:wait}.status{font-size:13px;color:#536b76;margin:12px 0 0;line-height:1.5}.error{color:#a12b2b}.success{color:#087044}.order{border:1px solid #e0e9eb;border-radius:13px;padding:16px;margin:13px 0}.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order h3{margin:0 0 8px;font-size:17px}.meta{font-size:13px;line-height:1.7;color:#526a74;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.grid label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.grid select,.product-edit input,.product-edit textarea{width:100%;padding:10px;border:1px solid #cad9de;border-radius:8px;background:white;font:inherit}.product-edit textarea{min-height:70px;resize:vertical}.product-edit label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.save{margin-top:10px}.empty{padding:28px;text-align:center;color:#667d85;background:#f7fafb;border-radius:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{margin:16px auto}.panel{padding:16px}}
+
+:root{--pc-blue:#0864e8;--pc-navy:#06285a;--pc-ink:#10234a;--pc-border:#e2e9f4;font-family:Arial,Helvetica,sans-serif;color:var(--pc-ink);background:#f5f8fe}
+body{background:#f5f8fe;color:var(--pc-ink)}
+.top{background:linear-gradient(110deg,#06285a,#0870e8);padding:20px clamp(18px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:25px;letter-spacing:-.7px}.top p{color:#dceaff}
+.pc-admin-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:23px;font-weight:900}
+.pc-admin-mark{font-size:45px;line-height:1;color:#fff;font-style:italic;text-shadow:2px 2px 0 #8ab9ff}
+.pc-admin-brand small{display:block;text-align:center;font-size:11px;margin-top:3px}
+.wrap{max-width:1180px;margin:24px auto}
+.panel{border:1px solid var(--pc-border);border-radius:15px;box-shadow:0 8px 28px #08285a0a;padding:clamp(16px,2.5vw,24px)}
+.panel h2{color:var(--pc-ink);letter-spacing:-.4px}
+.field input,.grid select,.product-edit input,.product-edit textarea{border:1px solid #d4deed;border-radius:9px;background:#fff;color:#172b4d;min-height:42px}
+.field input:focus,.grid select:focus,.product-edit input:focus,.product-edit textarea:focus{outline:2px solid #b7d4ff;border-color:var(--pc-blue)}
+.btn{background:var(--pc-blue);border-radius:9px;transition:background .15s ease,transform .15s ease}.btn:hover{background:#064fbd;transform:translateY(-1px)}
+.btn.secondary{background:#edf4ff;color:#0759c9}.btn.secondary:hover{background:#dceaff}
+.order{border:1px solid var(--pc-border);border-radius:12px;background:#fff}.meta{color:#536987}
+.empty{background:#f6f9ff;color:#657894;border:1px dashed #d5e2f4}
+.status{color:#536987}.status.error{color:#a12b2b}.status.success{color:#087044}.grid{gap:12px}
+@media(max-width:650px){.top{padding:18px}.top h1{font-size:21px}.wrap{margin:14px auto}.panel{padding:15px}}
 </style>
 </head>
 <body>
-<header class="top"><h1>PrimeConnect Order Admin</h1><p>Private order management · API key is entered by you and kept only in this page's memory.</p></header>
+<header class="top"><a class="pc-admin-brand" href="index.html"><span class="pc-admin-mark">P</span><span>PrimeConnect<small>Wear Your Style</small></span></a><div><h1>Order Admin</h1><p>Private dashboard · Admin key stays only in this page memory.</p></div></header>
 <main class="wrap">
 <section class="panel">
  <div class="row"><div class="field"><label for="admin-key">Admin API key</label><input id="admin-key" type="password" autocomplete="off" placeholder="Enter your Cloudflare ADMIN_API_KEY"></div><button class="btn" id="load-orders">Load orders</button><button class="btn secondary" id="clear-key">Clear key</button></div>
