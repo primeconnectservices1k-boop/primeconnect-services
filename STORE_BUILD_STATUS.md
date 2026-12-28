@@ -1,3 +1,10 @@
+## Full-site PrimeConnect visual alignment — 28 December 2026
+
+- Restyled the private Admin Panel with the same blue/navy/white brand system, logo, responsive header, panels, inputs, order cards and buttons. Admin API-key handling and dashboard functions were left intact. Commit: `8aa5f0d`.
+- Restyled About, Services and Contact pages with the same logo treatment, navigation, typography, blue calls to action, cards and mobile layout. Existing page content and contact links were preserved. Commits: `2a233b1`, `b85b1a4`, `52f6279`.
+- The storefront homepage, POD collection page, customer account/cart and admin now share one visual direction in source.
+- These are GitHub source commits only. No live deployment, cross-page browser QA, checkout test or real-device screenshot review has been completed in this pass.
+
 ## Customer account and cart visual pass — 28 December 2026
 
 - Restyled `account.html` to use the same PrimeConnect blue/white/navy identity as the approved homepage: branded offer strip, P wordmark, store-return link, white panels, blue primary actions, matching fields, status messages and mobile layout.
