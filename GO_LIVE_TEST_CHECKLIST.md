@@ -73,10 +73,15 @@ Apply all five migrations in numeric order to the same existing D1 database: `00
 
 ## Admin checks
 1. Open the existing Admin Panel and authenticate with the existing admin key.
-2. Confirm the test order appears.
+2. Confirm the test order appears and its customer, items, quantity and address are correct.
 3. Change order status and delivery status; refresh and confirm they persist.
-4. Verify payment status stays Pending until payment is actually checked.\n5. Open an order's payment history and confirm it shows no records before verification.\n6. For a small test payment only, independently confirm the receipt in the bank/UPI account, then enter the exact amount, transaction reference and verification note in Admin. Confirm the order becomes Paid and the audit history is visible. Never test this using a fabricated UTR or an unreceived payment.\n7. Try the verification action again on that already-Paid test order; it must be rejected and must not overwrite the amount or add another receipt.
-5. Do not expose the admin key in a public page, URL, or GitHub file.
+4. Confirm payment status remains Pending until the payment is independently checked.
+5. Open payment history and confirm it shows no records before verification.
+6. For a small real test payment only, independently confirm receipt in the bank/UPI account. Then enter the exact amount, transaction reference and verification note in Admin. Confirm the order becomes Paid and the audit history is visible. Never use a fabricated UTR or an unreceived payment.
+7. Try verifying the same already-Paid test order again; it must be rejected without changing the amount or adding another receipt.
+8. Save a price quote on an unpaid test order. Confirm the customer sees “Quoted total (payment pending)” after refreshing My Orders.
+9. Open quote history and confirm every revision is listed. Confirm a Paid order rejects any new quote.
+10. Confirm the Admin key is not stored in a public page, URL, or GitHub file.
 
 ## Payment and production order — still separate work
 Before enabling real paid checkout, implement and test:
