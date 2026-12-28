@@ -136,12 +136,20 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
   }catch(err){status("auth-status",err.message,"error");}
   finally{$("auth-submit").disabled=false;}
  };
+ let incomingAdded=false;
+ async function addIncomingProduct(){
+  if(!incomingProduct||incomingAdded)return;
+  await api("/api/cart",{method:"POST",body:{product_key:incomingProduct.toLowerCase().replace(/[^a-z0-9]+/g,"-"),product_name:incomingProduct,variant:(incoming.get("variant")||"").slice(0,100),quantity:Math.max(1,Math.min(20,Number(incoming.get("quantity")||1))),custom_name:(incoming.get("custom_name")||"").slice(0,100),custom_text:((incoming.get("custom_text")||"")+" · Artwork file: "+(incoming.get("artwork_name")||"Not attached")).slice(0,300),print_placement:(incoming.get("placement")||"").slice(0,60)}});
+  incomingAdded=true;
+ }
  async function showAccount(customer){
   $("auth-panel").classList.add("hidden");$("account-panel").classList.remove("hidden");
   $("customer-label").textContent=customer.full_name+" · "+customer.mobile;
   $("profile-details").textContent="Profile · "+customer.full_name+" · "+customer.mobile+(customer.email?" · "+customer.email:"");
   $("profile-name").value=customer.full_name||"";$("profile-email").value=customer.email||"";
+  if(incomingProduct)await addIncomingProduct();
   await Promise.all([loadCart(),loadAddresses(),loadOrders()]);
+  if(incomingProduct){status("auth-status","Your customised product has been added to your account cart. Choose a delivery address and submit the order enquiry below.","good");$("account-panel").scrollIntoView({behavior:"smooth"});}
  }
  async function loadCart(){
   try{const d=await api("/api/cart");const list=$("cart-list");list.replaceChildren();
