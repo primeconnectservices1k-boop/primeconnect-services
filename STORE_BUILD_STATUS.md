@@ -1,3 +1,10 @@
+## Go-live checklist cleanup — 28 December 2026
+
+- Corrected the Admin checks into a clean numbered sequence, including manual payment verification, duplicate-verification rejection, customer-visible quote confirmation and Paid-order repricing rejection.
+- Added explicit customer security/privacy checks for logout token invalidation, password-change session revocation, cross-customer data isolation and sensitive error leakage.
+- Updated checklist commits: `928ac35` and `c9434fc`.
+- Documentation only. No Cloudflare deployment, D1 migration or live browser/API test was performed.
+
 - Customer My Orders now labels an unpaid saved quote as “Quoted total (payment pending)” and a verified payment as “Paid total”, avoiding confusion between a quote and money received. Commit: `b39281e`.
 
 ## Audited order price quotation workflow — 28 December 2026
