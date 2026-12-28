@@ -1,3 +1,10 @@
+## Signup protection and health diagnostics — 28 December 2026
+
+- Worker signup now validates an optional email address and rate-limits all signup requests by a one-way hashed client IP using the existing `auth_rate_limits` table. Five requests within the 15-minute window trigger a temporary block. No raw IP is stored in the table.
+- The health endpoint now reports whether the D1 binding, Qikink credentials and admin key are configured without revealing any secret values. It returns HTTP 503 when the required D1 binding is missing.
+- Commits: `7623f37`, `0d3e165`, `baed1ff`.
+- These checks require migration 004 and the latest Worker deployment. The health endpoint does not prove that migrations are applied or that payment/Qikink fulfilment works.
+
 ## Front-end visual and link review — 28 December 2026
 
 - Homepage, POD Store, Account/Cart, Admin, About, Services and Contact have been brought into the PrimeConnect blue/white/navy visual direction in source.
@@ -70,6 +77,8 @@ Do not start paid ads or advertise instant checkout until all customer, admin, p
 - [ ] Test password change with correct current password; verify the previous sessions are revoked and the current browser receives a fresh token.
 - [ ] Test incorrect current password and invalid email rejection.
 - [ ] Test repeated failed logins; after five failures from the same IP/mobile pair, login should be temporarily blocked for 15 minutes.
+- [ ] Test signup throttling; after five signup requests from the same IP in the 15-minute window, further attempts should receive HTTP 429.
+- [ ] Test the health endpoint: it should report database binding status and whether secrets are configured, without returning secret values; missing D1 binding should return HTTP 503.
 - [ ] Test address edit/delete with the owning customer; verify another customer's address ID cannot be changed or deleted.
 - [ ] Test default-address selection and automatic default reassignment when a default address is deleted.
 - [ ] Test cart quantity update for 1–20 and rejection of zero, negative, fractional and above-20 quantities.
@@ -84,7 +93,7 @@ Do not start paid ads or advertise instant checkout until all customer, admin, p
 - Actual Qikink production order creation and tracking are not implemented.
 
 
-Latest security addition: `migrations/004_login_rate_limits.sql` and the Worker login handler now limit repeated failed login attempts by a hashed IP/mobile pair (five failures trigger a 15-minute lock). Apply migration 004 before deploying this Worker revision. This control is source-only and still requires live verification.
+Latest security addition: `migrations/004_login_rate_limits.sql` supports login throttling by hashed IP/mobile pair and signup throttling by hashed IP (five attempts trigger a 15-minute lock). Apply migration 004 before deploying this Worker revision. These controls are source-only and still require live verification.
 
 - [ ] In My Orders, expand each order's item details; verify the endpoint only returns items for the authenticated customer's own order.
 
