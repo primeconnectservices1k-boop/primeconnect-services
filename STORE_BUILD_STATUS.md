@@ -1,3 +1,9 @@
+## Worker abuse protection and diagnostics — 28 December 2026
+
+- Added per-IP signup throttling using the existing hashed identifier rate-limit table; all signup attempts count toward the 5-per-15-minute threshold. Optional email is validated before account creation. Commits: `7623f37`, `0d3e165`.
+- Improved `/` and `/health` diagnostics: response reports D1 binding, Qikink credential presence and admin-key presence as booleans only; returns 503 when D1 binding is missing. No secret values are exposed. Commit: `baed1ff`.
+- Still source-only: migration 004 must be applied and latest Worker deployed before these protections/diagnostics are live. Health does not prove migrations, payments or fulfilment.
+
 ## Full-site PrimeConnect visual alignment — 28 December 2026
 
 - Restyled the private Admin Panel with the same blue/navy/white brand system, logo, responsive header, panels, inputs, order cards and buttons. Admin API-key handling and dashboard functions were left intact. Commit: `8aa5f0d`.
