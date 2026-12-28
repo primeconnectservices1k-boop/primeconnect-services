@@ -1,3 +1,12 @@
+## Audited order price quotation workflow — 28 December 2026
+
+- Added migration `005_order_price_quotes.sql` for an append-only quote history with amount, admin note and timestamp.
+- Added protected Worker endpoints: `POST /admin/orders/{id}/quote` and `GET /admin/orders/{id}/quote-history`. Quotes require a positive amount up to ₹10,00,000 and a note; Paid orders cannot be repriced. The order's customer-visible `total_price` is updated, while payment remains Pending.
+- Added Admin Panel controls to save/revise a quote and inspect quote history. The customer My Orders page already displays `total_price`, so a saved quote becomes visible there after refresh.
+- Commits: migration `ea26535`, Worker `236b1bf`, Admin UI `ce2d352`.
+- No payment is collected by this feature. Admin must confirm product/SKU, print, GST, shipping and any COD/gateway charges before saving a quote.
+- Live use requires applying migrations 001–005 in order and deploying the latest Worker. Browser/API tests remain pending.
+
 ## Qikink sandbox auth check resilience — 28 December 2026
 
 - The admin-only Qikink authentication check now aborts an unresponsive sandbox token request after 10 seconds and returns the existing safe failure response. It does not create a production order or verify fulfilment.
