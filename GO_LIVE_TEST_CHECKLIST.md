@@ -71,6 +71,16 @@ Apply all five migrations in numeric order to the same existing D1 database: `00
 7. Open My Orders and confirm only that customer's order is shown.
 8. Try another customer account and confirm the first customer's order is not visible.
 
+## Customer security and data-isolation checks
+- [ ] Confirm a logged-out visitor cannot read profile, addresses, cart, order list or order-item details.
+- [ ] Log out, then replay the previous session token; protected customer routes must reject it.
+- [ ] Change the password while signed in; confirm the old password no longer works and old sessions are revoked.
+- [ ] Try changing the password with an incorrect current password; confirm no account change occurs.
+- [ ] Try a malformed mobile number, short password and invalid optional email during signup; each must be rejected.
+- [ ] Confirm a customer cannot read, edit or delete another customer's saved address, cart item or order by changing an ID in the request.
+- [ ] Confirm signup/login errors do not expose password hashes, salts, session tokens or internal database details.
+- [ ] Confirm the customer session token is held only for the current browser session and is cleared on logout.
+
 ## Admin checks
 1. Open the existing Admin Panel and authenticate with the existing admin key.
 2. Confirm the test order appears and its customer, items, quantity and address are correct.
