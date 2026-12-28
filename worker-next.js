@@ -699,6 +699,58 @@ export default {
       }
     }
 
+    // Admin price quote: records an audit entry and updates the customer-visible order total.
+    const quoteMatch = path.match(/^\/admin\/orders\/(\d+)\/quote$/);
+    if (quoteMatch && request.method === "POST") {
+      if (!authorized(request, env)) return json({error:"Unauthorized"},401,origin);
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      try {
+        const orderId = Number(quoteMatch[1]);
+        const d = await request.json();
+        const amount = Number(d.quoted_amount);
+        const note = clean(d.admin_note,500);
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000 || !note) {
+          return json({error:"Enter a valid final amount (up to ₹10,00,000) and an admin note."},400,origin);
+        }
+        const result = await env.DB.batch([
+          env.DB.prepare(`
+            INSERT INTO order_price_quotes (order_id,quoted_amount,admin_note)
+            SELECT ?,?,? WHERE EXISTS (
+              SELECT 1 FROM orders WHERE id=? AND payment_status <> 'Paid'
+            )
+          `).bind(orderId,amount,note,orderId),
+          env.DB.prepare(`
+            UPDATE orders SET total_price=?
+            WHERE id=? AND payment_status <> 'Paid'
+              AND EXISTS (
+                SELECT 1 FROM order_price_quotes
+                WHERE order_id=? AND quoted_amount=? AND admin_note=?
+              )
+          `).bind(amount,orderId,orderId,amount,note)
+        ]);
+        if (!result[0]?.meta?.changes || !result[1]?.meta?.changes) {
+          return json({error:"Quote was not saved. Check the order exists and is not already Paid."},409,origin);
+        }
+        return json({ok:true,orderId,quoted_amount:amount,message:"Final price quote saved. Payment is still pending and must be confirmed separately."},200,origin);
+      } catch (error) {
+        console.error("Order quote error",error);
+        return json({error:"Could not save price quote. Apply migration 005 first."},503,origin);
+      }
+    }
+
+    if (path.match(/^\/admin\/orders\/\d+\/quote-history$/) && request.method === "GET") {
+      if (!authorized(request, env)) return json({error:"Unauthorized"},401,origin);
+      if (!env.DB) return json({error:"Database binding DB missing"},503,origin);
+      try {
+        const orderId = Number(path.match(/^\/admin\/orders\/(\d+)\/quote-history$/)[1]);
+        const rows = await env.DB.prepare("SELECT quoted_amount,admin_note,created_at FROM order_price_quotes WHERE order_id=? ORDER BY id DESC").bind(orderId).all();
+        return json({ok:true,quotes:rows.results||[]},200,origin);
+      } catch (error) {
+        console.error("Order quote history error",error);
+        return json({error:"Price quote history unavailable. Apply migration 005 first."},503,origin);
+      }
+    }
+
     const match = path.match(/^\/admin\/orders\/(\d+)$/);
     if (match && request.method === "PATCH") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
