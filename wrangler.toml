@@ -1,0 +1,10 @@
+name = "cool-tree-83c5"
+main = "worker-next.js"
+compatibility_date = "2026-12-28"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "primeconnect-orders"
+database_id = "c78e5d49-f79c-4955-9abb-6d2288a12c72"
+migrations_dir = "migrations"
