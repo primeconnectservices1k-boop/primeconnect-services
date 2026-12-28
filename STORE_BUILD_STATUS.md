@@ -1,3 +1,9 @@
+## Customer account and cart visual pass — 28 December 2026
+
+- Restyled `account.html` to use the same PrimeConnect blue/white/navy identity as the approved homepage: branded offer strip, P wordmark, store-return link, white panels, blue primary actions, matching fields, status messages and mobile layout.
+- Existing login/signup, profile, password, cart, saved-address, checkout-enquiry and My Orders form IDs and JavaScript flows were preserved; this pass changes presentation and the header only.
+- Commit: `1caf868`. Source-only; account UI has not yet been browser-tested against the deployed Worker or mobile devices.
+
 ## Storefront visual consistency pass — 27 December 2026
 
 - Aligned the existing POD collection page with the new homepage's blue/white/navy PrimeConnect identity: announcement bar, navigation, hero, category shortcuts, product cards, order buttons and payment-information panels.
