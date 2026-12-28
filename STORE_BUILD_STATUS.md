@@ -1,3 +1,10 @@
+## Automated source validation workflow — 28 December 2026
+
+- Added `.github/workflows/validate.yml` to run on pushes and pull requests to `main`.
+- Added `scripts/validate-source.mjs` to syntax-check `worker-next.js` and inline JavaScript in the seven customer/admin pages, and confirm migrations 001–005 are present.
+- The first workflow run caught a regular-expression syntax issue in the validator itself. The validator was corrected in commit `f6e7a36`; a successful run for the corrected revision has not yet been confirmed.
+- This is source-level CI only; it does not deploy Cloudflare, run D1 migrations, or test live payments/fulfilment.
+
 ## Go-live checklist cleanup — 28 December 2026
 
 - Corrected the Admin checks into a clean numbered sequence, including manual payment verification, duplicate-verification rejection, customer-visible quote confirmation and Paid-order repricing rejection.
