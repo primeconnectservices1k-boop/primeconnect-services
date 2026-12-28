@@ -101,19 +101,34 @@ export default {
     if (path === "/api/auth/signup" && request.method === "POST") {
       if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
       try {
+        const clientIp = clean(request.headers.get("CF-Connecting-IP") || "unknown", 80);
+        const signupKey = await sha256("signup|" + clientIp);
+        const signupLock = await env.DB.prepare("SELECT identifier FROM auth_rate_limits WHERE identifier=? AND locked_until > datetime('now') LIMIT 1").bind(signupKey).first();
+        if (signupLock) return json({ error: "Too many signup attempts. Please wait 15 minutes before trying again." }, 429, origin);
         const d = await request.json();
         const name = clean(d.full_name, 100);
         const mobile = clean(d.mobile, 20).replace(/\s+/g, "");
         const email = clean(d.email, 160).toLowerCase();
         const password = String(d.password || "");
-        if (name.length < 2 || !/^\d{10}$/.test(mobile) || password.length < 10 || password.length > 128) {
-          return json({ error: "Enter name, valid 10-digit mobile and password of at least 10 characters." }, 400, origin);
+        if (name.length < 2 || !/^\d{10}$/.test(mobile) || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || password.length < 10 || password.length > 128) {
+          await env.DB.prepare(`
+            INSERT INTO auth_rate_limits (identifier,window_started_at,attempts,locked_until)
+            VALUES (?,datetime('now'),1,NULL)
+            ON CONFLICT(identifier) DO UPDATE SET
+              attempts=CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN 1 ELSE attempts+1 END,
+              window_started_at=CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN datetime('now') ELSE window_started_at END,
+              locked_until=CASE
+                WHEN (CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN 1 ELSE attempts+1 END) >= 5
+                THEN datetime('now','+15 minutes') ELSE NULL END
+          `).bind(signupKey).run();
+          return json({ error: "Enter a name, valid 10-digit mobile, valid email if provided, and password of at least 10 characters." }, 400, origin);
         }
         const salt = randomHex(16);
         const hash = await passwordHash(password, salt);
         const result = await env.DB.prepare(
           "INSERT INTO customers (full_name,mobile,email,password_salt,password_hash) VALUES (?,?,?,?,?)"
         ).bind(name,mobile,email || null,salt,hash).run();
+        await env.DB.prepare("DELETE FROM auth_rate_limits WHERE identifier=?").bind(signupKey).run();
         const token = await issueSession(env.DB, result.meta.last_row_id);
         return json({ ok:true, token, customer:{ id:result.meta.last_row_id, full_name:name, mobile, email } }, 201, origin);
       } catch (e) {
