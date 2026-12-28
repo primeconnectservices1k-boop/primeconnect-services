@@ -269,7 +269,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(f.type.indexOf("image/")===0){previewObjectUrl=URL.createObjectURL(f);previewImg.src=previewObjectUrl;previewImg.style.display="block";placeholder.style.display="none";}
   else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name+" (preview not available).";placeholder.style.display="block";}
  });
- document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Choose verified T-shirt";a.href="#custom-order";a.addEventListener("click",function(){product.value="Male V Neck T-Shirt";product.dispatchEvent(new Event("change"));updatePreview();});});
+ document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Customise & Preview Design";a.href="customise.html";a.target="_blank";a.rel="noopener";});
  document.querySelectorAll(".pod-card-info a").forEach(function(a){
   var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
   if(heading){
