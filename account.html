@@ -131,7 +131,7 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
    const body={mobile:$("mobile").value.trim(),password:$("password").value};
    if(mode==="signup"){body.full_name=$("full-name").value.trim();body.email=$("email").value.trim();}
    const data=await api(mode==="signup"?"/api/auth/signup":"/api/auth/login",{method:"POST",body});
-   token=data.token;sessionStorage.setItem("pc_customer_token",token);await showAccount(data.customer);
+   token=data.token;sessionStorage.setItem("pc_customer_token",token);await showAccount(data.customer);window.location.href="index.html";
   }catch(err){status("auth-status",err.message,"error");}
   finally{$("auth-submit").disabled=false;}
  };
