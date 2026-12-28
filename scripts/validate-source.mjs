@@ -7,11 +7,16 @@ const htmlFiles = ["index.html", "pod.html", "account.html", "admin.html", "abou
 const checks = ["worker-next.js"];
 let failures = 0;
 
-function checkJavaScript(label, source) {
-  const file = join(tmpdir(), "primeconnect-check-" + process.pid + "-" + Math.random().toString(16).slice(2) + ".js");
-  writeFileSync(file, source, "utf8");
-  const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
-  unlinkSync(file);
+function checkJavaScript(label, source, module = false) {
+  let result;
+  if (module) {
+    result = spawnSync(process.execPath, ["--check", "--input-type=module"], { input: source, encoding: "utf8" });
+  } else {
+    const file = join(tmpdir(), "primeconnect-check-" + process.pid + "-" + Math.random().toString(16).slice(2) + ".js");
+    writeFileSync(file, source, "utf8");
+    result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+    unlinkSync(file);
+  }
   if (result.status !== 0) {
     failures++;
     console.error("\nFAIL JavaScript syntax: " + label);
@@ -19,7 +24,7 @@ function checkJavaScript(label, source) {
   } else console.log("PASS JavaScript syntax: " + label);
 }
 
-for (const file of checks) checkJavaScript(file, readFileSync(file, "utf8"));
+for (const file of checks) checkJavaScript(file, readFileSync(file, "utf8"), true);
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
