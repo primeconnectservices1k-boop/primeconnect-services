@@ -438,33 +438,56 @@ export default {
     }
 
     if (path === "/api/orders" && request.method === "POST") {
-      if (!env.DB) {
-        return json({ error: "Database binding DB missing" }, 503, origin);
-      }
-
+      if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
       try {
-        const data = await request.json();
-        const name = String(data.customer_name || "").trim();
-        const mobile = String(data.mobile || "").trim();
+        // Public enquiry form abuse protection: 5 submissions per IP per 15 minutes.
+        const clientIp = clean(request.headers.get("CF-Connecting-IP") || "unknown", 80);
+        const rateKey = await sha256("public-order|" + clientIp);
+        const lock = await env.DB.prepare(
+          "SELECT identifier FROM auth_rate_limits WHERE identifier=? AND locked_until > datetime('now') LIMIT 1"
+        ).bind(rateKey).first();
+        if (lock) return json({error:"Too many order requests. Please wait 15 minutes before trying again."},429,origin);
 
-        if (!name || !mobile) {
-          return json({ error: "Customer name and mobile are required" }, 400, origin);
-        }
-
+        const rawBody = await request.text();
+        if (rawBody.length > 20000) return json({error:"Order request is too large. Please reduce the notes or design details."},413,origin);
+        const data = JSON.parse(rawBody);
+        const name = clean(data.customer_name,100);
+        const mobile = clean(data.mobile,20).replace(/\\s+/g,"");
+        const product = clean(data.product,160);
+        const address = clean(data.address,300);
+        const city = clean(data.city,80);
+        const state = clean(data.state,80);
+        const pincode = clean(data.pincode,6);
         const quantity = Number(data.quantity || 1);
-        // Browser-supplied prices are not authoritative. Keep this request enquiry-only until server-side catalog pricing is wired.
-        const unitPrice = 0;
 
+        if (name.length < 2 || !/^\\d{10}$/.test(mobile) || product.length < 2) {
+          return json({error:"Enter your name, valid 10-digit mobile number and choose a product."},400,origin);
+        }
+        if (pincode && !/^\\d{6}$/.test(pincode)) {
+          return json({error:"Enter a valid 6-digit PIN code."},400,origin);
+        }
         if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-          return json({ error: "Quantity must be between 1 and 20" }, 400, origin);
+          return json({error:"Quantity must be between 1 and 20."},400,origin);
         }
 
-        if (!Number.isFinite(unitPrice) || unitPrice < 0) {
-          return json({ error: "Invalid unit price" }, 400, origin);
-        }
+        await env.DB.prepare(`
+          INSERT INTO auth_rate_limits (identifier,window_started_at,attempts,locked_until)
+          VALUES (?,datetime('now'),1,NULL)
+          ON CONFLICT(identifier) DO UPDATE SET
+            attempts=CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN 1 ELSE attempts+1 END,
+            window_started_at=CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN datetime('now') ELSE window_started_at END,
+            locked_until=CASE
+              WHEN (CASE WHEN window_started_at <= datetime('now','-15 minutes') THEN 1 ELSE attempts+1 END) >= 5
+              THEN datetime('now','+15 minutes') ELSE NULL END
+        `).bind(rateKey).run();
+        const nowLocked = await env.DB.prepare(
+          "SELECT identifier FROM auth_rate_limits WHERE identifier=? AND locked_until > datetime('now') LIMIT 1"
+        ).bind(rateKey).first();
+        if (nowLocked) return json({error:"Too many order requests. Please wait 15 minutes before trying again."},429,origin);
 
-        const totalPrice = Math.round(unitPrice * quantity * 100) / 100;
-
+        // Browser-supplied prices are never authoritative; this public form is enquiry-only.
+        const unitPrice = 0;
+        const totalPrice = 0;
         const result = await env.DB.prepare(`
           INSERT INTO orders (
             customer_name, mobile, address, city, state, pincode, product,
@@ -474,26 +497,24 @@ export default {
           )
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(
-          name, mobile, String(data.address || ""), String(data.city || ""),
-          String(data.state || ""), String(data.pincode || ""),
-          String(data.product || ""), String(data.variant || ""),
-          String(data.custom_name || ""), String(data.custom_text || ""),
-          String(data.print_placement || ""), String(data.design_file || ""),
-          String(data.payment_method || ""), String(data.instructions || ""),
+          name, mobile, address, city, state, pincode, product,
+          clean(data.variant,200), clean(data.custom_name,100), clean(data.custom_text,500),
+          clean(data.print_placement,60), clean(data.design_file,200),
+          clean(data.payment_method,40), clean(data.instructions,1000),
           quantity, unitPrice, totalPrice, "Pending", "Pending"
         ).run();
 
         return json({
-          ok: true,
-          message: "Order request saved",
-          orderId: result.meta.last_row_id,
+          ok:true,
+          message:"Order enquiry saved. No payment has been collected.",
+          orderId:result.meta.last_row_id,
           quantity, unitPrice, totalPrice,
-          paymentStatus: "Pending",
-          deliveryStatus: "Pending"
-        }, 201, origin);
+          paymentStatus:"Pending",
+          deliveryStatus:"Pending"
+        },201,origin);
       } catch (error) {
         console.error("Order save error:", error);
-        return json({ error: "Could not save order. Please try again." }, 500, origin);
+        return json({error:"Could not save order request. Please try again."},500,origin);
       }
     }
 
