@@ -103,6 +103,36 @@ body{background:#f5f8fe;color:var(--pc-ink)}
     finally{viewItems.disabled=false;}
    });
    itemActions.appendChild(viewItems);card.append(itemActions,itemDetails);
+   const quoteBox=el("div","order");quoteBox.style.marginTop="12px";
+   const quoteTitle=el("strong","","Set / revise final order price (₹)");
+   const quoteFields=el("div","grid");
+   const quoteAmountWrap=el("div"),quoteAmountLabel=el("label","","Final total amount (₹)"),quoteAmount=el("input");
+   quoteAmount.type="number";quoteAmount.min="0.01";quoteAmount.max="1000000";quoteAmount.step="0.01";quoteAmount.placeholder="Enter confirmed full order total";
+   quoteAmount.value=Number(o.total_price||0)>0?String(o.total_price):"";
+   quoteAmountWrap.append(quoteAmountLabel,quoteAmount);
+   const quoteNoteWrap=el("div"),quoteNoteLabel=el("label","","Quote note / cost basis"),quoteNote=el("input");
+   quoteNote.placeholder="e.g. product + print + GST + shipping checked";
+   quoteNoteWrap.append(quoteNoteLabel,quoteNote);
+   quoteFields.append(quoteAmountWrap,quoteNoteWrap);
+   const saveQuote=el("button","btn save","Save final price quote");saveQuote.type="button";
+   saveQuote.addEventListener("click",async()=>{
+    const amount=Number(quoteAmount.value);
+    if(!Number.isFinite(amount)||amount<=0||amount>1000000||!quoteNote.value.trim()){say("Enter a valid amount and a note explaining the checked costs.","error");return;}
+    if(!confirm("Save ₹"+amount.toFixed(2)+" as the current customer-visible final price? This does not collect payment."))return;
+    saveQuote.disabled=true;saveQuote.textContent="Saving quote…";
+    try{
+     await api("/admin/orders/"+encodeURIComponent(o.id??o.order_id)+"/quote",{method:"POST",body:JSON.stringify({quoted_amount:amount,admin_note:quoteNote.value.trim()})});
+     say("Final price quote saved for order #"+(o.id??o.order_id)+". Payment remains pending.","success");await load();
+    }catch(e){say("Price quote failed: "+e.message,"error");saveQuote.disabled=false;saveQuote.textContent="Save final price quote";}
+   });
+   const quoteHistory=el("button","btn secondary","View quote history");quoteHistory.type="button";
+   const quoteHistoryText=el("div","meta");
+   quoteHistory.addEventListener("click",async()=>{
+    quoteHistory.disabled=true;
+    try{const h=await api("/admin/orders/"+encodeURIComponent(o.id??o.order_id)+"/quote-history");quoteHistoryText.replaceChildren();if(!h.quotes.length)quoteHistoryText.textContent="No price quote history yet.";else h.quotes.forEach(q=>{const line=el("div","order");line.textContent="₹"+q.quoted_amount+" · "+q.created_at+" · "+q.admin_note;quoteHistoryText.appendChild(line);});}
+    catch(e){quoteHistoryText.textContent=e.message;}finally{quoteHistory.disabled=false;}
+   });
+   quoteBox.append(quoteTitle,quoteFields,saveQuote,quoteHistory,quoteHistoryText);card.appendChild(quoteBox);
    const controls=el("div","grid");
    const statusSel=addSelect(controls,"Order status",orderStates,o.status||"Pending","status",o.id);
    const paymentOptions=o.payment_status==="Paid"?["Pending","Failed","Refunded","Paid"]:paymentStates;
