@@ -1,3 +1,10 @@
+## Front-end visual and link review — 28 December 2026
+
+- Homepage, POD Store, Account/Cart, Admin, About, Services and Contact have been brought into the PrimeConnect blue/white/navy visual direction in source.
+- A static internal HTML link/anchor scan across these seven pages found no broken local HTML links or missing in-page anchors.
+- This is a source-level link scan only. It does not verify external image URLs, CSS rendering, JavaScript behavior, GitHub Pages publication, API availability, authentication, D1 migrations, payments or Qikink fulfillment.
+- Manual browser checks still required: desktop and mobile layout; category/search interactions; product-to-customisation links; login/signup; address/cart/checkout enquiry; My Orders; admin order/customer/product/payment-history screens.
+
 # PrimeConnect Store — Go-Live Checklist
 
 This checklist is for the customer account, cart, My Orders, and Admin Panel draft.
