@@ -140,7 +140,7 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
  async function addIncomingProduct(){
   if(!incomingProduct||incomingAdded)return;
   await api("/api/cart",{method:"POST",body:{product_key:incomingProduct.toLowerCase().replace(/[^a-z0-9]+/g,"-"),product_name:incomingProduct,variant:(incoming.get("variant")||"").slice(0,100),quantity:Math.max(1,Math.min(20,Number(incoming.get("quantity")||1))),custom_name:(incoming.get("custom_name")||"").slice(0,100),custom_text:((incoming.get("custom_text")||"")+" · Artwork file: "+(incoming.get("artwork_name")||"Not attached")).slice(0,300),print_placement:(incoming.get("placement")||"").slice(0,60)}});
-  incomingAdded=true;
+  incomingAdded=true;history.replaceState(null,"","account.html");
  }
  async function showAccount(customer){
   $("auth-panel").classList.add("hidden");$("account-panel").classList.remove("hidden");
@@ -210,7 +210,7 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
  $("password-form").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/auth/change-password",{method:"POST",body:{current_password:$("current-password").value,new_password:$("new-password").value}});token=d.token;localStorage.setItem("pc_customer_token",token);sessionStorage.setItem("pc_customer_token",token);e.target.reset();alert(d.message);}catch(err){alert(err.message)}};
  $("refresh-cart").onclick=loadCart;$("refresh-orders").onclick=loadOrders;
  $("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch(e){}token="";localStorage.removeItem("pc_customer_token");sessionStorage.removeItem("pc_customer_token");$("account-panel").classList.add("hidden");$("auth-panel").classList.remove("hidden");status("auth-status","You have been logged out.");};
- if(token){api("/api/auth/me").then(d=>showAccount(d.customer)).catch(()=>{token="";sessionStorage.removeItem("pc_customer_token");});}
+ if(token){api("/api/auth/me").then(d=>showAccount(d.customer)).catch(()=>{token="";localStorage.removeItem("pc_customer_token");sessionStorage.removeItem("pc_customer_token");});}
 })();
 </script>
 </body></html>
