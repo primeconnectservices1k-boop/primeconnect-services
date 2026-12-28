@@ -89,11 +89,18 @@ export default {
     console.log("DB binding check:", !!env.DB);
 
     if (path === "/" || path === "/health") {
+      const dbBound = !!env.DB;
       return json({
         service: "PrimeConnect Services",
-        status: "ready",
-        mode: "sandbox"
-      }, 200, origin);
+        status: dbBound ? "ready" : "degraded",
+        mode: "sandbox",
+        checks: {
+          database_binding: dbBound,
+          qikink_credentials_configured: !!(env.QIKINK_CLIENT_ID && env.QIKINK_CLIENT_SECRET),
+          admin_key_configured: !!env.ADMIN_API_KEY
+        },
+        note: "This is a configuration/liveness check only; it does not verify database migrations, payment processing or Qikink order fulfilment."
+      }, dbBound ? 200 : 503, origin);
     }
 
 
