@@ -276,15 +276,29 @@ document.addEventListener("DOMContentLoaded",function(){
    var name=heading.textContent.trim();
    a.href="#custom-order";a.removeAttribute("target");a.removeAttribute("rel");a.textContent="View order options";
    a.addEventListener("click",function(){
-    var isTshirt=name.toLowerCase().indexOf("t-shirt")>=0;
-    if(isTshirt){
-     product.value="Male V Neck T-Shirt";
-     product.dispatchEvent(new Event("change"));
+    var lower=name.toLowerCase();
+    var productMap=[
+     [/t-shirt/,"Male V Neck T-Shirt"],
+     [/mug/,"Printed Mug"],
+     [/phone cover/,"Mobile Cover"],
+     [/hoodie/,"Custom Hoodie"],
+     [/tote/,"Tote Bag"],
+     [/cap/,"Custom Cap"],
+     [/cushion/,"Cushion Cover"],
+     [/bottle/,"Printed Bottle"],
+     [/notebook|journal/,"Notebook / Journal"],
+     [/wall art|poster/,"Poster / Wall Art"],
+     [/bedsheet|home linen/,"Bedsheet / Home Linen"],
+     [/something custom/,"Other custom product"]
+    ];
+    var match=productMap.find(function(entry){return entry[0].test(lower);});
+    var target=match?match[1]:"Other custom product";
+    product.value=target;
+    product.dispatchEvent(new Event("change"));
+    if(target==="Male V Neck T-Shirt"){
      hint.textContent="Male V Neck T-Shirt ke 36 verified Qikink colour/size options yahan available hain.";
     }else{
-     product.value="";
-     size.innerHTML='<option value="">Choose a verified product first</option>';
-     hint.textContent=name+" ka exact Qikink SKU aur final price abhi verify ho raha hai. Is product ka online order abhi enable nahi hai; galat price par order accept nahi hoga. Filhaal T-shirt order form available hai.";
+     hint.textContent=name+" enquiry ke liye select hua hai. Exact Qikink SKU, availability aur final price PrimeConnect confirm karega; abhi payment nahi li jayegi.";
     }
     updatePreview();
    });
