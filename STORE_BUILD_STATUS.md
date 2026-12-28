@@ -1,3 +1,9 @@
+## Qikink sandbox auth check resilience — 28 December 2026
+
+- The admin-only Qikink authentication check now aborts an unresponsive sandbox token request after 10 seconds and returns the existing safe failure response. It does not create a production order or verify fulfilment.
+- Commit: `88261e9`.
+- Requires the latest Worker deployment and valid sandbox credentials to test.
+
 ## Worker abuse protection and diagnostics — 28 December 2026
 
 - Added per-IP signup throttling using the existing hashed identifier rate-limit table; all signup attempts count toward the 5-per-15-minute threshold. Optional email is validated before account creation. Commits: `7623f37`, `0d3e165`.
