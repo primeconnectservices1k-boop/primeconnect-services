@@ -25,6 +25,18 @@ function checkJavaScript(label, source, module = false) {
 }
 
 for (const file of checks) checkJavaScript(file, readFileSync(file, "utf8"), true);
+const workerSource = readFileSync("worker-next.js", "utf8");
+const workerSafetyChecks = [
+  ["public order rate limit", /sha256\\("public-order\\|"\\)/],
+  ["public order payload size limit", /rawBody\\.length > 20000/],
+  ["public order server-side zero pricing", /const unitPrice = 0/],
+  ["public order mobile validation", /\\^\\\\d\\{10\\}\\$/]
+];
+for (const [label, pattern] of workerSafetyChecks) {
+  if (pattern.test(workerSource)) console.log("PASS Worker safety invariant: " + label);
+  else { failures++; console.error("FAIL Worker safety invariant: " + label); }
+}
+
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
