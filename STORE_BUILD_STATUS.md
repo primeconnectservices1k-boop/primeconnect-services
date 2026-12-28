@@ -1,3 +1,9 @@
+## Automated source validation — successful run — 28 December 2026
+
+- Fixed the over-escaped Admin product route matcher in `worker-next.js`; commit: `898b398`.
+- GitHub Actions run #7 completed successfully for commit `898b398262a61af77587b3c7c0138504cc3d13f0`. It syntax-checked the Worker as an ES module, all inline JavaScript blocks in the seven storefront/account/admin pages, and confirmed migrations 001–005 are present.
+- This confirms source syntax and migration-file presence only. It does not apply D1 migrations, deploy the Worker or Pages site, test live APIs, verify the catalogue, collect payments or fulfil orders.
+
 ## Automated source validation workflow — 28 December 2026
 
 - Added `.github/workflows/validate.yml` to run on pushes and pull requests to `main`.
