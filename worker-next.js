@@ -543,7 +543,7 @@ export default {
       }
     }
 
-    const productMatch = path.match(/^\\/admin\\/products\\/(\\d+)$/);
+    const productMatch = path.match(/^\/admin\/products\/(\d+)$/);
     if (productMatch && request.method === "PATCH") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401, origin);
       if (!env.DB) return json({ error: "Database binding DB missing" }, 503, origin);
