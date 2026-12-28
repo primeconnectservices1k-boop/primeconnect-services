@@ -28,7 +28,7 @@ function authorized(request, env) {
 
 
 const SESSION_DAYS = 30;
-const PBKDF2_ITERATIONS = 120000;
+const PBKDF2_ITERATIONS = 100000;
 const encoder = new TextEncoder();
 
 function bytesToHex(bytes) {
