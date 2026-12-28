@@ -761,7 +761,8 @@ export default {
         const upstream = await fetch(base + "/api/token", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body
+          body,
+          signal: AbortSignal.timeout(10000)
         });
         const result = await upstream.json().catch(() => ({}));
         if (!upstream.ok || !result.Accesstoken) {
