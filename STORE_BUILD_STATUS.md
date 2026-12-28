@@ -1,3 +1,11 @@
+## Public enquiry hardening and deployment setup — 28 December 2026
+
+- Hardened the unauthenticated `POST /api/orders` enquiry route: IP-based limit of five requests per 15 minutes using migration 004's rate-limit table, 20 KB request-body cap, required name/product checks, 10-digit mobile validation, optional six-digit PIN validation, bounded stored text fields and a server-enforced zero order price. Client-supplied prices remain ignored. Commit: `fdb0f95`.
+- Extended the source validator with regression checks for the public enquiry rate limit, request-size cap, zero-price policy and mobile validation. Commit: `544747a`.
+- GitHub Actions run #12 passed for commit `544747a3883087aa8f77a0b3eedebc415175f66e`, including Worker syntax, seven pages' inline scripts, all five migration files and the new order-endpoint safety invariants.
+- Added `wrangler.toml` binding the existing Worker name and D1 database ID, with migrations directory configured. Added `CLOUDFLARE_GO_LIVE.md` with backup, migration, secret, deploy and smoke-test steps. Commits: `80ac93c`, `cc769a4`.
+- No Cloudflare deployment or live D1/API test was performed. The deployment guide requires the owner to verify the Cloudflare account, database ID and Worker name before running commands. It does not enable payments, R2 artwork storage or Qikink production fulfilment.
+
 ## Automated source validation — successful run — 28 December 2026
 
 - Fixed the over-escaped Admin product route matcher in `worker-next.js`; commit: `898b398`.
