@@ -6,10 +6,45 @@
 <meta name="robots" content="noindex,nofollow">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f8f8;color:#123448;font-family:Arial,sans-serif}.top{padding:22px 6%;background:#062f49;color:white;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.top a{color:#80e2d8;text-decoration:none;font-weight:bold}.wrap{max-width:1050px;margin:34px auto;padding:0 18px}.panel{background:white;border:1px solid #dbe8e9;border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 12px 35px #143b4b0a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-size:13px;font-weight:bold;margin:0 0 7px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #cbdadd;border-radius:9px;font:inherit}.field.full{grid-column:1/-1}.btn{border:0;border-radius:9px;padding:13px 18px;background:#087f87;color:white;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}.btn.alt{background:#e7f1f3;color:#075b70}.muted{color:#637982;font-size:13px;line-height:1.6}.status{padding:12px;border-radius:9px;background:#eef5f6;color:#45616b;margin:12px 0}.status.error{background:#fff0ef;color:#9a2f2b}.status.good{background:#eaf8ef;color:#17623b}.hidden{display:none!important}.item{padding:14px 0;border-bottom:1px solid #e4eeee}.item:last-child{border:0}.item strong{display:block;margin-bottom:5px}.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.pill{font-size:12px;padding:5px 9px;background:#edf5f6;border-radius:20px}@media(max-width:650px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:18px}}
+
+/* PrimeConnect blue storefront account theme */
+:root{--pc-blue:#0864e8;--pc-navy:#06285a;--pc-ink:#10234a;--pc-border:#e2e9f4}
+body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-serif}
+.pc-account-offer{background:var(--pc-navy);color:#fff;padding:8px 4%;font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pc-account-offer b{color:#ffcf25}
+.top{padding:15px clamp(16px,4vw,52px);background:#fff;color:var(--pc-ink);border-bottom:1px solid var(--pc-border);box-shadow:0 3px 12px #08285a08}
+.top .pc-account-brand{display:flex;align-items:center;gap:10px;color:var(--pc-ink);text-decoration:none;font-size:25px;font-weight:900;letter-spacing:-.8px}
+.pc-account-mark{font-size:48px;line-height:1;color:var(--pc-blue);font-style:italic;text-shadow:2px 2px 0 #b8d7ff}
+.pc-account-brand small{display:block;text-align:center;font-size:11px;letter-spacing:0;margin-top:3px}
+.top .muted{color:#687995!important;font-size:12px}
+.top>a:last-child{background:#edf4ff;color:#0759c9;padding:10px 15px;border-radius:9px}
+.wrap{max-width:1120px;margin:28px auto;padding:0 18px}
+.panel{border:1px solid var(--pc-border);border-radius:16px;padding:clamp(18px,3vw,28px);box-shadow:0 10px 30px #08285a0b}
+.panel h1{color:var(--pc-ink);font-size:clamp(25px,3vw,34px);letter-spacing:-.7px}
+.panel h2{color:var(--pc-ink);font-size:22px}
+.field label{color:#263b60}
+.field input,.field textarea,.field select{border:1px solid #d4deed;border-radius:9px;background:#fff;color:#172b4d;min-height:44px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #b7d4ff;border-color:var(--pc-blue)}
+.btn{background:var(--pc-blue);border-radius:9px;padding:12px 18px;transition:background .15s ease,transform .15s ease}
+.btn:hover{background:#064fbd;transform:translateY(-1px)}
+.btn.alt{background:#edf4ff;color:#0759c9}
+.btn.alt:hover{background:#dceaff}
+.status{background:#edf4ff;color:#31547e;border:1px solid #dce8fa}
+.status.error{background:#fff0ef;color:#9a2f2b;border-color:#f5d4d1}
+.status.good{background:#eaf8ef;color:#17623b;border-color:#d3efdc}
+.item{border-bottom:1px solid #e8edf5}
+.pill{background:#edf4ff;color:#0759c9}
+#checkout{min-width:210px}
+#cart-list .item,#address-list .item,#orders-list .item{padding:16px 0}
+#account-panel>h2{margin-top:28px}
+#auth-panel{max-width:760px;margin:34px auto}
+#auth-panel .row{justify-content:flex-start}
+#auth-panel .row .btn{min-width:145px}
+@media(max-width:650px){.pc-account-offer{justify-content:center;text-align:center}.top{align-items:center}.top .pc-account-brand{font-size:21px}.pc-account-mark{font-size:42px}.wrap{margin:16px auto}.panel{border-radius:13px}#checkout{width:100%}}
 </style>
 </head>
 <body>
-<header class="top"><div><strong>PrimeConnect Studio</strong><div class="muted" style="color:#d4e8eb">Your account · Cart · Orders</div></div><a href="pod.html">← Back to Store</a></header>
+<div class="pc-account-offer"><span>🎁 PrimeConnect · Wear Your Style</span><span>Order enquiry · Final price confirmed before payment</span></div><header class="top"><a class="pc-account-brand" href="index.html"><span class="pc-account-mark">P</span><span>PrimeConnect<small>Wear Your Style</small></span></a><div><div class="muted">Your account · Cart · Orders</div><a href="index.html">← Back to Store</a></div></header>
 <main class="wrap">
 <section class="panel" id="auth-panel">
 <h1 style="margin-top:0">Welcome to PrimeConnect</h1>
