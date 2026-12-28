@@ -1,3 +1,5 @@
+- Customer My Orders now labels an unpaid saved quote as “Quoted total (payment pending)” and a verified payment as “Paid total”, avoiding confusion between a quote and money received. Commit: `b39281e`.
+
 ## Audited order price quotation workflow — 28 December 2026
 
 - Added migration `005_order_price_quotes.sql` for an append-only quote history with amount, admin note and timestamp.
