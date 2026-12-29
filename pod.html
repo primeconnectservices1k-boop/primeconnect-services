@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <form class="pc-global-search" action="index.html" method="get"><input name="q" type="search" placeholder="Search products..." aria-label="Search products"><button type="submit" aria-label="Search">⌕</button></form>
   <div class="pc-global-actions"><a href="account.html">♙ <span>My Account</span></a><a class="pc-global-cart" href="account.html">🛒 <span>Cart</span></a></div>
  </div>
- <nav class="pc-global-nav" aria-label="Main navigation"><a class="pc-global-all" href="pod.html#collections">☰ All Categories</a><a href="index.html">Home</a><a href="pod.html#collections">Shop</a><a href="pod.html#qikink-tshirts">T-Shirts</a><a href="pod.html#collections">Gifts & Accessories</a><a href="customise.html">Customise</a><a href="services.html">Business Services</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+ <nav class="pc-global-nav" aria-label="Main navigation"><a class="pc-global-all" href="pod.html#collections">☰ All Categories</a><a href="index.html">Home</a><a href="pod.html#collections">Shop</a><a href="customise.html">T-Shirts</a><a href="pod.html#collections">Gifts & Accessories</a><a href="customise.html">Customise</a><a href="services.html">Business Services</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
 </header>
 <div class="pc-store-announcement"><span>PERSONALISED JUST FOR YOU</span><span>Made-to-order products · India-wide enquiries</span><a href="#collections">Explore collection ↓</a></div>
 <main>
@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <article class="qikink-product">
       <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85" alt="Male V-neck custom T-shirt product inspiration" loading="lazy">
       <div class="qikink-product-copy"><span class="qikink-tag">VERIFIED QIKINK PRODUCT</span><h3>Male V Neck T-shirt</h3><p>Choose from the verified colour and size variants in the order form. Add your own name, text or artwork idea.</p><p class="pc-product-price">Indicative ₹375–₹396 <small>Includes source tax + ₹175 allowance; final amount confirmed before payment.</small></p>
-        <a class="pod-button qikink-order-link" href="customise.html" target="_blank" rel="noopener">Customise & Preview Design ↗</a>
+        <a class="pod-button qikink-order-link" href="customise.html">Customise & Preview Design ↗</a>
       </div>
     </article>
   </div>
@@ -278,14 +278,18 @@ document.addEventListener("DOMContentLoaded",function(){
   if(f.type.indexOf("image/")===0){previewObjectUrl=URL.createObjectURL(f);previewImg.src=previewObjectUrl;previewImg.style.display="block";placeholder.style.display="none";}
   else{previewImg.style.display="none";placeholder.textContent="PDF selected: "+f.name+" (preview not available).";placeholder.style.display="block";}
  });
- document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Customise & Preview Design";a.href="customise.html";a.target="_blank";a.rel="noopener";});
+ document.querySelectorAll(".qikink-order-link").forEach(function(a){a.textContent="Customise & Preview Design";a.href="customise.html";a.removeAttribute("target");a.removeAttribute("rel");});
  document.querySelectorAll(".pod-card-info a").forEach(function(a){
   var card=a.closest(".pod-card");var heading=card&&card.querySelector("h3");
   if(heading){
    var name=heading.textContent.trim();
+   var lower=name.toLowerCase();
+   if(/t-shirt/.test(lower)){
+    a.href="customise.html";a.removeAttribute("target");a.removeAttribute("rel");a.textContent="Customise & Preview";
+    return;
+   }
    a.href="#custom-order";a.removeAttribute("target");a.removeAttribute("rel");a.textContent="View order options";
    a.addEventListener("click",function(){
-    var lower=name.toLowerCase();
     var productMap=[
      [/t-shirt/,"Male V Neck T-Shirt"],
      [/mug/,"Printed Mug"],
