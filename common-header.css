@@ -1,0 +1,19 @@
+/* Shared PrimeConnect store header — used on every page */
+.pc-global-offer{min-height:30px;padding:6px clamp(12px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#062f49;color:#d9f5f1;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.25px}
+.pc-global-offer span:first-child{color:#9af0e4}
+.pc-global-head{position:relative;z-index:20;background:#fff;border-bottom:1px solid #dce9e8;box-shadow:0 5px 18px #07344a0a;font-family:Arial,Helvetica,sans-serif}
+.pc-global-main{min-height:76px;padding:9px clamp(14px,4vw,54px);display:grid;grid-template-columns:245px minmax(180px,1fr) auto;align-items:center;gap:clamp(12px,2.4vw,34px)}
+.pc-global-logo{display:flex;align-items:center;gap:9px;color:#0b3044;text-decoration:none;font-size:22px;font-weight:900;letter-spacing:-.8px;line-height:1;white-space:nowrap}
+.pc-global-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#0ba9a2,#08727d);color:white;font-size:31px;font-style:italic;box-shadow:0 4px 10px #078e9130}
+.pc-global-logo small{display:block;margin-top:5px;text-align:center;font-size:8px;letter-spacing:1.6px;font-weight:800;color:#68818a}
+.pc-global-search{height:42px;display:flex;width:100%;max-width:650px;justify-self:center;border:1px solid #cbdcde;border-radius:8px;overflow:hidden;background:#f8fbfb}
+.pc-global-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;padding:0 15px;font-size:13px;color:#17394a}
+.pc-global-search button{width:52px;border:0;background:#078e91;color:white;font-size:24px;cursor:pointer}
+.pc-global-actions{display:flex;align-items:center;gap:20px}
+.pc-global-actions a{display:flex;align-items:center;gap:6px;color:#17394a;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
+.pc-global-cart{padding:10px 13px;border:1px solid #dce9e8;border-radius:8px;background:#f7fbfa}
+.pc-global-nav{min-height:45px;display:flex;align-items:center;gap:clamp(14px,2.4vw,31px);padding:0 clamp(14px,4vw,54px);overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.pc-global-nav a{display:inline-flex;align-items:center;min-height:44px;color:#3d5965;text-decoration:none;font-size:12px;font-weight:700}
+.pc-global-nav a:hover,.pc-global-nav a:focus{color:#078e91}
+.pc-global-nav .pc-global-all{min-height:32px;padding:0 14px;border-radius:6px;background:#078e91;color:#fff}
+@media(max-width:650px){.pc-global-offer{justify-content:center;flex-wrap:wrap;gap:3px 12px;text-align:center;font-size:9px;padding:6px 8px}.pc-global-main{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:10px 12px;min-height:0}.pc-global-logo{font-size:19px;gap:7px}.pc-global-mark{width:37px;height:37px;font-size:27px;border-radius:10px}.pc-global-logo small{font-size:7px;margin-top:4px}.pc-global-actions{gap:7px}.pc-global-actions a{font-size:11px}.pc-global-actions a:first-child span{max-width:48px;white-space:normal;line-height:1.1}.pc-global-cart{padding:8px 9px}.pc-global-search{grid-column:1/-1;grid-row:2;max-width:none;height:39px}.pc-global-nav{min-height:42px;gap:19px;padding:0 12px}.pc-global-nav a{font-size:11px;min-height:42px}.pc-global-nav .pc-global-all{padding:0 11px}}
