@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <form class="pc-global-search" action="index.html" method="get"><input name="q" type="search" placeholder="Search products..." aria-label="Search products"><button type="submit" aria-label="Search">⌕</button></form>
   <div class="pc-global-actions"><a href="account.html">♙ <span>My Account</span></a><a class="pc-global-cart" href="account.html">🛒 <span>Cart</span></a></div>
  </div>
- <nav class="pc-global-nav" aria-label="Main navigation"><a class="pc-global-all" href="pod.html#collections">☰ All Categories</a><a href="index.html">Home</a><a href="pod.html#collections">Shop</a><a href="customise.html">T-Shirts</a><a href="pod.html#collections">Gifts & Accessories</a><a href="customise.html">Customise</a><a href="services.html">Business Services</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+ <nav class="pc-global-nav" aria-label="Main navigation"><a class="pc-global-all" href="customise.html">☰ All Categories</a><a href="index.html">Home</a><a href="customise.html">Shop</a><a href="customise.html">T-Shirts</a><a href="customise.html">Gifts & Accessories</a><a href="customise.html">Customise</a><a href="services.html">Business Services</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
 </header>
 <div class="pc-store-announcement"><span>PERSONALISED JUST FOR YOU</span><span>Made-to-order products · India-wide enquiries</span><a href="#collections">Explore collection ↓</a></div>
 <main>
@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded",function(){
     a.href="customise.html";a.removeAttribute("target");a.removeAttribute("rel");a.textContent="Customise & Preview";
     return;
    }
-   a.href="#custom-order";a.removeAttribute("target");a.removeAttribute("rel");a.textContent="View order options";
+   a.href="customise.html";a.removeAttribute("target");a.removeAttribute("rel");a.textContent="View order options";
    a.addEventListener("click",function(){
     var productMap=[
      [/t-shirt/,"Male V Neck T-Shirt"],
