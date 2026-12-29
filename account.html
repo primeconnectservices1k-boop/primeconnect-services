@@ -41,6 +41,13 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
 #auth-panel .row{justify-content:flex-start}
 #auth-panel .row .btn{min-width:145px}
 @media(max-width:650px){.pc-account-offer{justify-content:center;text-align:center}.top{align-items:center}.top .pc-account-brand{font-size:21px}.pc-account-mark{font-size:42px}.wrap{margin:16px auto}.panel{border-radius:13px}#checkout{width:100%}}
+
+.pc-account-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:22px 0}
+.pc-tab{border:1px solid #dce6f4;background:#f3f7ff;color:#17416f;border-radius:10px;padding:12px 8px;font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+.pc-tab.active{background:#0864e8;color:#fff;border-color:#0864e8;box-shadow:0 5px 14px #0864e833}
+.pc-account-section{margin-top:18px;padding-top:8px}
+.pc-account-section.hidden{display:none!important}
+@media(max-width:650px){.pc-account-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pc-tab{font-size:12px;padding:11px 5px}}
 </style>
 <link rel="stylesheet" href="common-header.css?v=1">
 </head>
@@ -71,10 +78,20 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
 
 <section class="panel hidden" id="account-panel">
 <div class="row"><div><h1 style="margin:0">My Account</h1><p class="muted" id="customer-label"></p><div class="muted" id="profile-details" aria-live="polite">Profile details load after login.</div></div><button class="btn alt" id="logout">Logout</button></div>
-<section class="item" aria-label="Profile settings"><h2>Profile details</h2><form id="profile-form" class="grid"><div class="field"><label for="profile-name">Full name</label><input id="profile-name" required maxlength="100"></div><div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email" maxlength="160"></div><div class="field full"><button class="btn" type="submit">Save profile</button></div></form><p class="muted">Mobile number is your login ID and cannot be changed here.</p><form id="password-form" class="grid"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" required maxlength="128" autocomplete="current-password"></div><div class="field"><label for="new-password">New password (10+ characters)</label><input id="new-password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></div><div class="field full"><button class="btn alt" type="submit">Change password</button></div></form></section>
+<nav class="pc-account-tabs" id="account-tabs" aria-label="My account sections">
+<button type="button" class="pc-tab active" data-tab="account-tab-profile">1. Profile</button>
+<button type="button" class="pc-tab" data-tab="account-tab-cart">2. My Cart</button>
+<button type="button" class="pc-tab" data-tab="account-tab-add">3. Add Product</button>
+<button type="button" class="pc-tab" data-tab="account-tab-address">4. Delivery Address</button>
+<button type="button" class="pc-tab" data-tab="account-tab-checkout">5. Payment & Checkout</button>
+<button type="button" class="pc-tab" data-tab="account-tab-orders">6. My Orders</button>
+</nav><section class="item pc-account-section" id="account-tab-profile" aria-label="Profile settings"><h2>Profile details</h2><form id="profile-form" class="grid"><div class="field"><label for="profile-name">Full name</label><input id="profile-name" required maxlength="100"></div><div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email" maxlength="160"></div><div class="field full"><button class="btn" type="submit">Save profile</button></div></form><p class="muted">Mobile number is your login ID and cannot be changed here.</p><form id="password-form" class="grid"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" required maxlength="128" autocomplete="current-password"></div><div class="field"><label for="new-password">New password (10+ characters)</label><input id="new-password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></div><div class="field full"><button class="btn alt" type="submit">Change password</button></div></form></section>
+<section class="pc-account-section hidden" id="account-tab-cart">
 <div class="row"><h2>My Cart</h2><button class="btn alt" id="refresh-cart">Refresh cart</button></div>
 <div id="cart-list" class="muted">Your cart is empty.</div>
-<h3>Add a product enquiry to cart</h3>
+</section>
+<section class="pc-account-section hidden" id="account-tab-add">
+<h2>Add a product enquiry to cart</h2>
 <p class="muted">Add the product name and chosen variant. Prices are not taken from the browser; PrimeConnect confirms availability and final price before payment.</p>
 <form id="cart-form" class="grid">
 <div class="field"><label>Product name</label><input id="cart-product" required maxlength="120" placeholder="Example: Custom T-shirt"></div>
@@ -86,6 +103,8 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
 <div class="field full"><label>Custom text / design notes</label><textarea id="cart-text" rows="2" maxlength="300"></textarea></div>
 <div class="field full"><button class="btn" type="submit">Add to cart</button></div>
 </form>
+</section>
+<section class="pc-account-section hidden" id="account-tab-address">
 <h2>Delivery address</h2>
 <form id="address-form" class="grid">
 <div class="field"><label>Recipient name</label><input id="addr-name" required></div>
@@ -98,10 +117,14 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
 </form>
 <input type="hidden" id="addr-id"><div class="field"><label class="muted"><input type="checkbox" id="addr-default"> Make this my default address</label><button class="btn alt hidden" type="button" id="cancel-address-edit">Cancel address edit</button></div><div id="address-list" class="muted"></div>
 <div class="field" style="margin:14px 0"><label for="checkout-address">Choose delivery address for this order</label><select id="checkout-address"><option value="">Save an address first</option></select></div>
+</section>
+<section class="pc-account-section hidden" id="account-tab-checkout">
 <div class="field" style="margin:14px 0"><label for="checkout-payment">Preferred payment method</label><select id="checkout-payment"><option value="To be confirmed">Please confirm with me</option><option value="UPI">UPI (pay only after final confirmation)</option><option value="Cash on Delivery">Cash on Delivery (subject to availability)</option></select><p class="muted">This records your preference only. It does not collect payment or confirm COD serviceability.</p></div>
 <div class="status" id="order-summary" aria-live="polite">Your order summary will appear here after adding products to cart.</div>
 <button class="btn" id="checkout">Submit cart enquiry</button>
 <p class="muted">This submits an enquiry only. No payment is collected and no Qikink production order is created automatically.</p>
+</section>
+<section class="pc-account-section hidden" id="account-tab-orders">
 <h2>My Orders</h2><button class="btn alt" id="refresh-orders">Refresh orders</button>
 <div id="orders-list" class="muted">No orders loaded yet.</div>
 </section>
@@ -124,6 +147,12 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
   $("cart-placement").value=(incoming.get("placement")||"").slice(0,60);
   const notice=document.createElement("div");notice.className="status good";notice.textContent="Your customised product details have been brought over from the store. Login or create an account, review the details, then add the item to your cart."; $("auth-panel").appendChild(notice);
  }
+ 
+ function showAccountTab(id){
+  document.querySelectorAll(".pc-account-section").forEach(function(section){section.classList.toggle("hidden",section.id!==id);});
+  document.querySelectorAll(".pc-tab").forEach(function(button){var active=button.getAttribute("data-tab")===id;button.classList.toggle("active",active);button.setAttribute("aria-current",active?"page":"false");});
+ }
+ document.querySelectorAll(".pc-tab").forEach(function(button){button.addEventListener("click",function(){showAccountTab(button.getAttribute("data-tab"));});});
  function status(id,msg,kind){$(id).textContent=msg;$(id).className="status "+(kind||"");}
  async function api(path,opts={}){
   const headers={"Content-Type":"application/json"};
@@ -152,6 +181,7 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
   incomingAdded=true;history.replaceState(null,"","account.html");
  }
  async function showAccount(customer){
+  showAccountTab(incomingProduct?"account-tab-cart":"account-tab-profile");
   $("auth-panel").classList.add("hidden");$("account-panel").classList.remove("hidden");
   $("customer-label").textContent=customer.full_name+" · "+customer.mobile;
   $("profile-details").textContent="Profile · "+customer.full_name+" · "+customer.mobile+(customer.email?" · "+customer.email:"");
