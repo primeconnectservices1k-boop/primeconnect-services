@@ -181,14 +181,14 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
   incomingAdded=true;history.replaceState(null,"","account.html");
  }
  async function showAccount(customer){
-  showAccountTab(incomingProduct?"account-tab-cart":"account-tab-profile");
+  showAccountTab(incomingProduct?(incoming.get("buy_now")==="1"?"account-tab-checkout":"account-tab-cart"):"account-tab-profile");
   $("auth-panel").classList.add("hidden");$("account-panel").classList.remove("hidden");
   $("customer-label").textContent=customer.full_name+" · "+customer.mobile;
   $("profile-details").textContent="Profile · "+customer.full_name+" · "+customer.mobile+(customer.email?" · "+customer.email:"");
   $("profile-name").value=customer.full_name||"";$("profile-email").value=customer.email||"";
   if(incomingProduct)await addIncomingProduct();
   await Promise.all([loadCart(),loadAddresses(),loadOrders()]);
-  if(incomingProduct){status("auth-status","Your customised product has been added to your account cart. Choose a delivery address and submit the order enquiry below.","good");$("account-panel").scrollIntoView({behavior:"smooth"});}
+  if(incomingProduct){status("auth-status",incoming.get("buy_now")==="1"?"Your selected product is in your cart. Continue in Payment & Checkout after choosing a saved delivery address.":"Your customised product has been added to your account cart.","good");$("account-panel").scrollIntoView({behavior:"smooth"});}
  }
  async function loadCart(){
   try{const d=await api("/api/cart");const list=$("cart-list");list.replaceChildren();
