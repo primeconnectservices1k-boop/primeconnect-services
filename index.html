@@ -54,7 +54,7 @@
  <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80" alt=""><strong>T-Shirts</strong></a>
  <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=300&q=80" alt=""><strong>Hoodies</strong></a>
  <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=300&q=80" alt=""><strong>Caps</strong></a>
- <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1514228742587-6b1558f?auto=format&fit=crop&w=300&q=80" alt=""><strong>Mugs</strong></a>
+ <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=85" alt=""><strong>Mugs</strong></a>
  <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=300&q=80" alt=""><strong>Tote Bags</strong></a>
  <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1603313011101-320f26a4f6f6?auto=format&fit=crop&w=300&q=80" alt=""><strong>Phone Covers</strong></a>
  <a class="pc-cat" href="customise.html"><img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=300&q=80" alt=""><strong>Bottles</strong></a>
@@ -79,7 +79,7 @@
 </style>
 <script>
 (function(){
- var form=document.getElementById("pc-search"),input=document.getElementById("pc-search-input"),grid=document.getElementById("pc-product-grid"),empty=document.getElementById("pc-no-results"),cards=[];
+ var form=document.querySelector(".pc-global-search"),input=form&&form.querySelector("input[name=q]"),grid=document.getElementById("pc-product-grid"),empty=document.getElementById("pc-no-results"),cards=[];
  var pics=[
  ["t-shirt","https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=85"],
  ["hoodie","https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=85"],
@@ -88,7 +88,7 @@
  ["bag","https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=500&q=85"],
  ["phone","https://images.unsplash.com/photo-1603313011101-320f26a4f6f6?auto=format&fit=crop&w=500&q=85"],
  ["bottle","https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=85"],
- ["mug","https://images.unsplash.com/photo-1514228742587-6b1558f?auto=format&fit=crop&w=500&q=85"],
+ ["mug","https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=85"],
  ["home","https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=500&q=85"]
  ];
  function photo(name){var n=name.toLowerCase();for(var i=0;i<pics.length;i++)if(n.includes(pics[i][0]))return pics[i][1];if(/t-shirt|tee|jersey|raglan|sleeveless|sports shirt/.test(n))return pics[0][1];if(/hoodie|sweatshirt|jacket|sweatpant/.test(n))return pics[1][1];if(/cap|beanie/.test(n))return pics[2][1];if(/dress|top|skirt|legging|shorts/.test(n))return pics[3][1];if(/bag|pouch|tote/.test(n))return pics[4][1];if(/case|grip/.test(n))return pics[5][1];if(/bottle/.test(n))return pics[6][1];if(/mug/.test(n))return pics[7][1];return pics[8][1];}
@@ -98,7 +98,7 @@
   data.products.forEach(function(p){
    var id=p[0],name=p[1],gender=p[2],from=p[5],to=p[6],card=document.createElement("article");
    card.className="pc-product";card.setAttribute("data-name",(name+" "+gender).toLowerCase());
-   var img=document.createElement("img");img.loading="lazy";img.src=photo(name);img.alt=name;
+   var img=document.createElement("img");img.loading="lazy";img.src=photo(name);img.alt=name;img.onerror=function(){this.onerror=null;this.src="https://placehold.co/600x600/f1f5f9/183153?text="+encodeURIComponent(name);};
    var h=document.createElement("h3");h.textContent=name;
    var price=document.createElement("div");price.className="pc-price";price.textContent=money(from)+"–"+money(to);
    var included=document.createElement("small");included.textContent="Printing + Shipping included";price.appendChild(included);
@@ -106,11 +106,12 @@
    card.append(img,h,price,link);grid.appendChild(card);
   });
   cards=[].slice.call(grid.querySelectorAll(".pc-product"));filter();
+  var heading=document.querySelector(".pc-section-title h2");if(heading)heading.innerHTML="<span>★</span> All Products ("+cards.length+")";
  }
- function filter(){var q=input.value.trim().toLowerCase(),shown=0;cards.forEach(function(card){var ok=!q||(card.getAttribute("data-name")+" "+card.innerText).toLowerCase().indexOf(q)!==-1;card.hidden=!ok;if(ok)shown++;});empty.hidden=shown!==0;}
- form.addEventListener("submit",function(e){e.preventDefault();filter();document.getElementById("popular-products").scrollIntoView({behavior:"smooth"});});
- input.addEventListener("input",filter);
- var initial=new URLSearchParams(location.search).get("q");if(initial)input.value=initial;
+ function filter(){var q=(input?input.value:"").trim().toLowerCase(),shown=0;cards.forEach(function(card){var ok=!q||(card.getAttribute("data-name")+" "+card.innerText).toLowerCase().indexOf(q)!==-1;card.hidden=!ok;if(ok)shown++;});empty.hidden=shown!==0;}
+ if(form)form.addEventListener("submit",function(e){e.preventDefault();filter();document.getElementById("popular-products").scrollIntoView({behavior:"smooth"});});
+ if(input)input.addEventListener("input",filter);
+ var initial=new URLSearchParams(location.search).get("q");if(initial&&input)input.value=initial;
  fetch("qikink-catalog.json").then(function(r){if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then(render).catch(function(){grid.innerHTML="<p class='pc-loading'>Product catalogue could not load. Please refresh the page.</p>";});
 })();
 </script>
