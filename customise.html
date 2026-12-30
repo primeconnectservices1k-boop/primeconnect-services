@@ -71,10 +71,20 @@ const params=new URLSearchParams(location.search);
 const productName=params.get("product")||"Male V Neck T-Shirt";
 const productId=params.get("qikink_id")||"";
 const isCap=/cap/i.test(productName);
+const isBeanie=/beanie|knit cap|winter cap/i.test(productName);
 document.title="Customise "+productName+" | PrimeConnect";
 document.querySelector(".crumb").innerHTML='<a href="index.html">Home</a> / <a href="index.html#popular-products">Shop</a> / '+productName+' / Customise';
 document.querySelector(".custom-hero p").textContent="Choose your product options, add a name or your own artwork, preview your idea and send an order request. We confirm availability and the final price before payment.";
 document.querySelector(".h1").textContent="Personalise your "+productName;
+if(isBeanie){
+  document.querySelector(".custom-hero h1").textContent="Make your beanie your own.";
+  document.querySelector(".price").innerHTML='Suggested price confirmed after selection<small>Final amount, colour availability and delivery are confirmed before payment.</small>';
+  $("size").innerHTML='<option value="Free Size">Free Size</option>';
+  $("size").value="Free Size";
+  document.querySelector(".shirt").innerHTML='<svg viewBox="0 0 360 330" role="img" aria-label="Beanie mockup"><path id="shirt-shape" d="M92 170 C92 100 115 65 145 48 C157 30 203 30 215 48 C245 65 268 100 268 170 L92 170Z" fill="#27364a" stroke="#aab8cc" stroke-width="5" stroke-linejoin="round"/><path d="M92 155 Q180 135 268 155 L268 195 Q180 215 92 195Z" fill="#39485b" stroke="#aab8cc" stroke-width="5"/><path d="M145 48 Q180 65 215 48" fill="none" stroke="#aab8cc" stroke-width="4"/></svg><div class="art"><img id="art-img" alt="Uploaded artwork preview"><span id="art-text">YOUR DESIGN</span></div>';
+  $("colour").innerHTML='<option>Black</option><option>White</option><option>Navy Blue</option><option>Red</option><option>Royal Blue</option><option>Other / confirm with me</option>';
+  $("colour").value="Black";
+}
 if(isCap){
   document.querySelector(".custom-hero h1").textContent="Make your cap your own.";
   document.querySelector(".price").innerHTML='Suggested price confirmed after selection<small>Final amount, colour availability and delivery are confirmed before payment.</small>';
