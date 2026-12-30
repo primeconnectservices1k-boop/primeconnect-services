@@ -70,30 +70,42 @@ const $=id=>document.getElementById(id),form=$("custom-form");let imageUrl="";
 const params=new URLSearchParams(location.search);
 const productName=params.get("product")||"Male V Neck T-Shirt";
 const productId=params.get("qikink_id")||"";
-const isCap=/cap/i.test(productName);
-const isBeanie=/beanie|knit cap|winter cap/i.test(productName);
+const productLower=productName.toLowerCase();
+const isCap=/cap|beanie|balaclava|headband/i.test(productLower);
+const isBeanie=/beanie|balaclava|headband/i.test(productLower);
+const isApparel=/t-shirt|tee|jersey|raglan|sweatshirt|hoodie|jacket|dress|top|skirt|legging|shorts|sweatpant|stole|scarf|sleeve|bandana/i.test(productLower);
+const isBag=/bag|pouch|tote/i.test(productLower);
+const isDrink=/bottle|mug/i.test(productLower);
+const isAccessory=/keychain|pendant|frame|stand|bookmark|dog tag|grip|case|pen|notebook|planner|puzzle|ornament|napkin|placemat|tablerunner|scrunch|tag/i.test(productLower);
 document.title="Customise "+productName+" | PrimeConnect";
 document.querySelector(".crumb").innerHTML='<a href="index.html">Home</a> / <a href="index.html#popular-products">Shop</a> / '+productName+' / Customise';
 document.querySelector(".custom-hero p").textContent="Choose your product options, add a name or your own artwork, preview your idea and send an order request. We confirm availability and the final price before payment.";
 document.querySelector(".h1").textContent="Personalise your "+productName;
-if(isBeanie){
-  document.querySelector(".custom-hero h1").textContent="Make your beanie your own.";
-  document.querySelector(".price").innerHTML='Suggested price confirmed after selection<small>Final amount, colour availability and delivery are confirmed before payment.</small>';
+if(!isApparel || isCap){
   $("size").innerHTML='<option value="Free Size">Free Size</option>';
   $("size").value="Free Size";
-  document.querySelector(".shirt").innerHTML='<svg viewBox="0 0 360 330" role="img" aria-label="Beanie mockup"><path id="shirt-shape" d="M92 170 C92 100 115 65 145 48 C157 30 203 30 215 48 C245 65 268 100 268 170 L92 170Z" fill="#27364a" stroke="#aab8cc" stroke-width="5" stroke-linejoin="round"/><path d="M92 155 Q180 135 268 155 L268 195 Q180 215 92 195Z" fill="#39485b" stroke="#aab8cc" stroke-width="5"/><path d="M145 48 Q180 65 215 48" fill="none" stroke="#aab8cc" stroke-width="4"/></svg><div class="art"><img id="art-img" alt="Uploaded artwork preview"><span id="art-text">YOUR DESIGN</span></div>';
-  $("colour").innerHTML='<option>Black</option><option>White</option><option>Navy Blue</option><option>Red</option><option>Royal Blue</option><option>Other / confirm with me</option>';
-  $("colour").value="Black";
 }
 if(isCap){
-  document.querySelector(".custom-hero h1").textContent="Make your cap your own.";
-  document.querySelector(".price").innerHTML='Suggested price confirmed after selection<small>Final amount, colour availability and delivery are confirmed before payment.</small>';
-  $("size").innerHTML='<option value="Free Size">Free Size</option>';
-  $("size").value="Free Size";
-  document.querySelector(".shirt").innerHTML='<svg viewBox="0 0 360 330" role="img" aria-label="Cap mockup"><path id="shirt-shape" d="M82 170 C82 90 125 45 190 45 C255 45 290 90 292 165 L82 170Z" fill="#252b38" stroke="#aab8cc" stroke-width="5"/><path d="M82 165 C145 150 255 150 310 185 C280 220 160 225 82 190Z" fill="#39485b" stroke="#aab8cc" stroke-width="5"/><path d="M110 164 C150 130 225 125 270 160" fill="none" stroke="#aab8cc" stroke-width="4"/></svg><div class="art"><img id="art-img" alt="Uploaded artwork preview"><span id="art-text">YOUR DESIGN</span></div>';
-  $("colour").innerHTML='<option>Black</option><option>White</option><option>Navy Blue</option><option>Red</option><option>Royal Blue</option><option>Other / confirm with me</option>';
-  $("colour").value="Black";
+  document.querySelector(".custom-hero h1").textContent=isBeanie?"Make your headwear your own.":"Make your cap your own.";
 }
+let shapeSvg='<svg viewBox="0 0 360 330" role="img" aria-label="'+productName+' concept mockup">';
+if(isCap){
+ shapeSvg+='<path id="shirt-shape" d="M82 170 C82 90 125 45 190 45 C255 45 290 90 292 165 L82 170Z" fill="#252b38" stroke="#aab8cc" stroke-width="5"/><path d="M82 165 C145 150 255 150 310 185 C280 220 160 225 82 190Z" fill="#39485b" stroke="#aab8cc" stroke-width="5"/>';
+}else if(isBag){
+ shapeSvg+='<path id="shirt-shape" d="M95 105 L265 105 L285 290 L75 290Z" fill="#d8c6a8" stroke="#718096" stroke-width="5"/><path d="M125 105 C125 20 235 20 235 105" fill="none" stroke="#718096" stroke-width="12"/>';
+}else if(isDrink){
+ shapeSvg+='<rect id="shirt-shape" x="125" y="45" width="110" height="245" rx="25" fill="#e5edf5" stroke="#718096" stroke-width="5"/><rect x="145" y="25" width="70" height="25" rx="6" fill="#718096"/>';
+}else if(isAccessory){
+ shapeSvg+='<rect id="shirt-shape" x="75" y="65" width="210" height="200" rx="24" fill="#dce7ef" stroke="#718096" stroke-width="5"/>';
+}else if(isApparel){
+ shapeSvg+='<path id="shirt-shape" d="M112 25 70 43 20 105l48 38 30-32v185h164V111l30 32 48-38-50-62-42-18c-11 23-29 34-68 34s-57-11-68-34Z" fill="#fff" stroke="#aab8cc" stroke-width="4" stroke-linejoin="round"/>';
+}else{
+ shapeSvg+='<path id="shirt-shape" d="M80 95 Q180 25 280 95 L260 275 L100 275Z" fill="#dce7ef" stroke="#718096" stroke-width="5"/>';
+}
+shapeSvg+='</svg><div class="art"><img id="art-img" alt="Uploaded artwork preview"><span id="art-text">YOUR DESIGN</span></div>';
+document.querySelector(".shirt").innerHTML=shapeSvg;
+if(!isApparel || isCap){$("size").innerHTML='<option value="Free Size">Free Size</option>';$("size").value="Free Size";}
+if(isCap || isBeanie || isDrink || isBag || isAccessory){$("colour").innerHTML='<option>Black</option><option>White</option><option>Navy Blue</option><option>Red</option><option>Royal Blue</option><option>Other / confirm with me</option>';$("colour").value="Black";}
 function update(){const t=$("name").value.trim()||$("message").value.trim()||"YOUR DESIGN";$("art-text").textContent=t;$("art-text").style.display=imageUrl?"none":"grid";$("shirt-shape").setAttribute("fill",({"White":"#fff","Black":"#252b38","Navy Blue":"#172d55","Red":"#b92e3a","Royal Blue":"#1764bd"}[$("colour").value]||"#fff"));if(["Black","Navy Blue","Red","Royal Blue"].includes($("colour").value))$("shirt-shape").setAttribute("stroke","#78869b");}
 ["name","message","colour"].forEach(id=>$(id).addEventListener("input",update));
 $("artwork").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){e.target.value="";$("status").textContent="Please select a PNG, JPG or WEBP image.";return;}if(f.size>10*1024*1024){e.target.value="";$("status").textContent="Image must be 10 MB or smaller.";return;}if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);$("art-img").src=imageUrl;$("art-img").style.display="block";$("art-text").style.display="none";$("status").textContent="Artwork preview loaded in this browser. The file is not uploaded to PrimeConnect.";});
