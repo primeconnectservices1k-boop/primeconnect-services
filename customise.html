@@ -71,8 +71,9 @@ const params=new URLSearchParams(location.search);
 const productName=params.get("product")||"Male V Neck T-Shirt";
 const productId=params.get("qikink_id")||"";
 const productLower=productName.toLowerCase();
-const isCap=/cap|beanie|balaclava|headband/i.test(productLower);
-const isBeanie=/beanie|balaclava|headband/i.test(productLower);
+const isCap=/cap/i.test(productLower);
+const isBeanie=/beanie|balaclava/i.test(productLower);
+const isHeadband=/headband/i.test(productLower);
 const isApparel=/t-shirt|tee|jersey|raglan|sweatshirt|hoodie|jacket|dress|top|skirt|legging|shorts|sweatpant|stole|scarf|sleeve|bandana/i.test(productLower);
 const isBag=/bag|pouch|tote/i.test(productLower);
 const isDrink=/bottle|mug/i.test(productLower);
@@ -85,12 +86,16 @@ if(!isApparel || isCap){
   $("size").innerHTML='<option value="Free Size">Free Size</option>';
   $("size").value="Free Size";
 }
-if(isCap){
-  document.querySelector(".custom-hero h1").textContent=isBeanie?"Make your headwear your own.":"Make your cap your own.";
+if(isCap || isBeanie || isHeadband){
+  document.querySelector(".custom-hero h1").textContent="Make your headwear your own.";
 }
 let shapeSvg='<svg viewBox="0 0 360 330" role="img" aria-label="'+productName+' concept mockup">';
 if(isCap){
  shapeSvg+='<path id="shirt-shape" d="M82 170 C82 90 125 45 190 45 C255 45 290 90 292 165 L82 170Z" fill="#252b38" stroke="#aab8cc" stroke-width="5"/><path d="M82 165 C145 150 255 150 310 185 C280 220 160 225 82 190Z" fill="#39485b" stroke="#aab8cc" stroke-width="5"/>';
+}else if(isBeanie){
+ shapeSvg+='<path id="shirt-shape" d="M92 170 C92 100 115 65 145 48 C157 30 203 30 215 48 C245 65 268 100 268 170 L92 170Z" fill="#27364a" stroke="#aab8cc" stroke-width="5"/><path d="M92 155 Q180 135 268 155 L268 195 Q180 215 92 195Z" fill="#39485b" stroke="#aab8cc" stroke-width="5"/><circle cx="180" cy="40" r="12" fill="#39485b" stroke="#aab8cc" stroke-width="4"/>';
+}else if(isHeadband){
+ shapeSvg+='<path id="shirt-shape" d="M70 180 C70 55 290 55 290 180 L255 190 C255 100 105 100 105 190Z" fill="#27364a" stroke="#aab8cc" stroke-width="5"/>';
 }else if(isBag){
  shapeSvg+='<path id="shirt-shape" d="M95 105 L265 105 L285 290 L75 290Z" fill="#d8c6a8" stroke="#718096" stroke-width="5"/><path d="M125 105 C125 20 235 20 235 105" fill="none" stroke="#718096" stroke-width="12"/>';
 }else if(isDrink){
