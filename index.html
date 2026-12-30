@@ -102,7 +102,7 @@
    var h=document.createElement("h3");h.textContent=name;
    var price=document.createElement("div");price.className="pc-price";price.textContent=money(from)+"–"+money(to);
    var included=document.createElement("small");included.textContent="Printing + Shipping included";price.appendChild(included);
-   var link=document.createElement("a");link.href="customise.html?product="+encodeURIComponent(name)+"&qikink_id="+encodeURIComponent(id);link.textContent="Customise & Order";
+   var link=document.createElement("a");link.href="customise.html?v=20261230capfix&product="+encodeURIComponent(name)+"&qikink_id="+encodeURIComponent(id);link.textContent="Customise & Order";
    card.append(img,h,price,link);grid.appendChild(card);
   });
   cards=[].slice.call(grid.querySelectorAll(".pc-product"));filter();
