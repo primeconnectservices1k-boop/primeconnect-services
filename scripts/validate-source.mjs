@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const htmlFiles = ["index.html", "pod.html", "account.html", "admin.html", "about.html", "services.html", "contact.html"];
+const htmlFiles = ["index.html", "pod.html", "customise.html", "account.html", "admin.html", "about.html", "services.html", "contact.html"];
 const checks = ["worker-next.js"];
 let failures = 0;
 
