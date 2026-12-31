@@ -121,7 +121,8 @@ const isAccessory=/keychain|pendant|frame|stand|bookmark|dog tag|grip|case|pen|n
 document.title="Customise "+productName+" | PrimeConnect";
 document.querySelector(".crumb").innerHTML='<a href="index.html">Home</a> / <a href="index.html#popular-products">Shop</a> / '+productName+' / Customise';
 document.querySelector(".custom-hero p").textContent="Choose your product options, add a name or your own artwork, preview your idea and send an order request. We confirm availability and the final price before payment.";
-document.querySelector(".h1").textContent="Personalise your "+productName;\nconst detailTitle=document.getElementById("detail-product-title");if(detailTitle)detailTitle.textContent=productName+" — product details";
+document.querySelector(".h1").textContent="Personalise your "+productName;
+const detailTitle=document.getElementById("detail-product-title");if(detailTitle)detailTitle.textContent=productName+" — product details";
 if(!isApparel || isCap){
   $("size").innerHTML='<option value="Free Size">Free Size</option>';
   $("size").value="Free Size";
