@@ -38,6 +38,23 @@ body{margin:0;background:#f5f9f8;color:var(--pc-ink);font-family:Arial,Helvetica
 .foot{text-align:center;color:var(--pc-muted);font-size:11px;margin:25px 0 0}
 @media(max-width:760px){.wrap{padding-top:18px}.custom-hero{padding:25px 21px;margin-bottom:16px}.custom-hero-mark{width:75px;height:75px;flex-basis:75px;border-radius:20px;font-size:42px}.steps{grid-template-columns:repeat(2,1fr);gap:8px}.layout{grid-template-columns:1fr}.preview{min-height:340px;order:0}.shirt{height:270px}.card{padding:19px}.h1{font-size:25px}}
 @media(max-width:390px){.actions,.two{grid-template-columns:1fr}.custom-hero-mark{display:none}}
+
+/* Product-page improvements inspired by modern apparel stores */
+.product-info-band{margin-top:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.product-info-card{background:#fff;border:1px solid var(--pc-line);border-radius:16px;padding:22px}
+.product-info-card h3{font-size:17px;color:var(--pc-deep);margin:0 0 12px}
+.product-info-card p,.product-info-card li{font-size:12px;color:var(--pc-muted);line-height:1.7}
+.product-info-card ul{padding-left:18px;margin:8px 0}
+.info-pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.info-pills span{font-size:10px;font-weight:800;color:#08777b;background:#eaf6f4;border:1px solid #c9e8e3;padding:7px 10px;border-radius:20px}
+.detail-accordion{border-top:1px solid var(--pc-line);padding:12px 0}
+.detail-accordion:last-child{border-bottom:1px solid var(--pc-line)}
+.detail-accordion summary{cursor:pointer;font-size:12px;font-weight:800;color:#244653}
+.detail-accordion p{margin:9px 0 0}
+.size-guide{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+.size-guide th,.size-guide td{padding:9px 7px;text-align:left;border-bottom:1px solid var(--pc-line)}
+.size-guide th{color:var(--pc-deep);background:#f1f8f7}
+@media(max-width:760px){.product-info-band{grid-template-columns:1fr}.product-info-card{padding:18px}}
 </style><link rel="stylesheet" href="common-header.css?v=1">
 </head><body>
 <div class="pc-global-offer"><span>✦ Make It Personal · Custom Prints for Everyday Style</span><span>India-wide delivery · Order support</span></div>
@@ -63,7 +80,30 @@ body{margin:0;background:#f5f9f8;color:var(--pc-ink);font-family:Arial,Helvetica
 <div class="field"><label for="artwork">Upload your design / photo</label><input id="artwork" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted">PNG, JPG or WEBP. Image is previewed in this browser only; it is not uploaded or saved with your order yet.</p></div>
 <div class="actions"><button class="btn buy" type="button" id="buy">Buy Now</button><button class="btn cart" type="button" id="add-cart">＋ My Cart</button></div>
 <div class="notice" id="status" role="status">Select a size to continue. This product is an order enquiry until the final quote is confirmed. No payment is collected on this page.</div>
-</form></section></div><p class="foot">PrimeConnect Services · Custom print order requests</p></main>
+</form></section></div>
+<section class="product-info-band" aria-label="Product information">
+ <article class="product-info-card">
+  <span class="tag">PRODUCT INFORMATION</span>
+  <h3 id="detail-product-title">About this product</h3>
+  <p id="detail-product-copy">Choose your preferred options and personalise this item with your own name, text or artwork. Product-specific material, print method and final specifications are confirmed before your order is accepted.</p>
+  <div class="info-pills"><span>Personalised design</span><span>Preview before request</span><span>Order support</span></div>
+  <details class="detail-accordion" open><summary>Customisation details</summary><p>Choose colour, size where applicable, quantity and print placement. Upload your design for a browser preview. The artwork file itself is not yet saved to the order.</p></details>
+  <details class="detail-accordion"><summary>Delivery and returns</summary><p>Delivery estimate, shipping charges and applicable return or replacement terms are confirmed with the final product quote before payment. No delivery date is guaranteed on this page.</p></details>
+  <details class="detail-accordion"><summary>Price and availability</summary><p>The displayed price is indicative only. Final price and live colour/size availability must be confirmed before payment.</p></details>
+ </article>
+ <article class="product-info-card">
+  <span class="tag">SIZE HELP</span>
+  <h3>Choose the right fit</h3>
+  <p>For apparel, compare the measurements below with a garment that fits you well. These are general fit tips, not verified manufacturer measurements.</p>
+  <table class="size-guide"><thead><tr><th>Size</th><th>How to choose</th></tr></thead><tbody>
+   <tr><td>S / M</td><td>Check chest and shoulder fit</td></tr>
+   <tr><td>L / XL</td><td>Compare chest width and length</td></tr>
+   <tr><td>XXL / 3XL</td><td>Check the product's confirmed size chart</td></tr>
+  </tbody></table>
+  <p><strong>Note:</strong> Ask us to confirm the exact size chart for this product before ordering. Non-apparel products may be Free Size.</p>
+ </article>
+</section>
+<p class="foot">PrimeConnect Services · Custom print order requests</p></main>
 <script>
 (function(){
 const $=id=>document.getElementById(id),form=$("custom-form");let imageUrl="";
@@ -81,7 +121,7 @@ const isAccessory=/keychain|pendant|frame|stand|bookmark|dog tag|grip|case|pen|n
 document.title="Customise "+productName+" | PrimeConnect";
 document.querySelector(".crumb").innerHTML='<a href="index.html">Home</a> / <a href="index.html#popular-products">Shop</a> / '+productName+' / Customise';
 document.querySelector(".custom-hero p").textContent="Choose your product options, add a name or your own artwork, preview your idea and send an order request. We confirm availability and the final price before payment.";
-document.querySelector(".h1").textContent="Personalise your "+productName;
+document.querySelector(".h1").textContent="Personalise your "+productName;\nconst detailTitle=document.getElementById("detail-product-title");if(detailTitle)detailTitle.textContent=productName+" — product details";
 if(!isApparel || isCap){
   $("size").innerHTML='<option value="Free Size">Free Size</option>';
   $("size").value="Free Size";
