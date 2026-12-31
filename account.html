@@ -133,8 +133,8 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
 <script>
 (function(){
  const API="https://cool-tree-83c5.primeconnectservices1k.workers.dev";
- let mode="login",token=localStorage.getItem("pc_customer_token")||sessionStorage.getItem("pc_customer_token")||"",addresses=[];
-  if(token)localStorage.setItem("pc_customer_token",token);
+ let mode="login",token=sessionStorage.getItem("pc_customer_token")||"",addresses=[];
+  localStorage.removeItem("pc_customer_token");
  const $=id=>document.getElementById(id);
  const incoming=new URLSearchParams(window.location.search);
  const incomingProduct=incoming.get("product");
@@ -171,7 +171,7 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
    const body={mobile:$("mobile").value.trim(),password:$("password").value};
    if(mode==="signup"){body.full_name=$("full-name").value.trim();body.email=$("email").value.trim();}
    const data=await api(mode==="signup"?"/api/auth/signup":"/api/auth/login",{method:"POST",body});
-   token=data.token;localStorage.setItem("pc_customer_token",token);sessionStorage.setItem("pc_customer_token",token);await showAccount(data.customer);if(!incomingProduct)window.location.href="index.html";
+   token=data.token;sessionStorage.setItem("pc_customer_token",token);await showAccount(data.customer);if(!incomingProduct)window.location.href="index.html";
   }catch(err){status("auth-status",err.message,"error");}
   finally{$("auth-submit").disabled=false;}
  };
@@ -247,10 +247,10 @@ body{background:#f5f8fe;color:var(--pc-ink);font-family:Arial,Helvetica,sans-ser
   });
  }catch(e){$("orders-list").textContent=e.message;}}
  $("profile-form").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/account/profile",{method:"PATCH",body:{full_name:$("profile-name").value,email:$("profile-email").value}});$("customer-label").textContent=d.customer.full_name+" · "+d.customer.mobile;$("profile-details").textContent="Profile · "+d.customer.full_name+" · "+d.customer.mobile+(d.customer.email?" · "+d.customer.email:"");alert("Profile updated.");}catch(err){alert(err.message)}};
- $("password-form").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/auth/change-password",{method:"POST",body:{current_password:$("current-password").value,new_password:$("new-password").value}});token=d.token;localStorage.setItem("pc_customer_token",token);sessionStorage.setItem("pc_customer_token",token);e.target.reset();alert(d.message);}catch(err){alert(err.message)}};
+ $("password-form").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/auth/change-password",{method:"POST",body:{current_password:$("current-password").value,new_password:$("new-password").value}});token=d.token;sessionStorage.setItem("pc_customer_token",token);e.target.reset();alert(d.message);}catch(err){alert(err.message)}};
  $("refresh-cart").onclick=loadCart;$("refresh-orders").onclick=loadOrders;
- $("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch(e){}token="";localStorage.removeItem("pc_customer_token");sessionStorage.removeItem("pc_customer_token");$("account-panel").classList.add("hidden");$("auth-panel").classList.remove("hidden");status("auth-status","You have been logged out.");};
- if(token){api("/api/auth/me").then(d=>showAccount(d.customer)).catch(()=>{token="";localStorage.removeItem("pc_customer_token");sessionStorage.removeItem("pc_customer_token");});}
+ $("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch(e){}token="";sessionStorage.removeItem("pc_customer_token");$("account-panel").classList.add("hidden");$("auth-panel").classList.remove("hidden");status("auth-status","You have been logged out.");};
+ if(token){api("/api/auth/me").then(d=>showAccount(d.customer)).catch(()=>{token="";sessionStorage.removeItem("pc_customer_token");});}
 })();
 </script>
 </body></html>
